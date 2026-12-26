@@ -1,40 +1,25 @@
 ﻿import "./HomePage.css";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Search, ShoppingBag, Heart, Bell, Menu, SlidersHorizontal,
   Clock, MapPin, Plus, Soup, Coffee, Sandwich, Flame,
   Sparkles, Utensils, X, Home, ClipboardList, UserRound,
   ArrowRight
 } from "lucide-react";
+import { getMenuCatalog } from "../../services/menuService";
+import { useStoreStatus } from "../../hooks/useStoreStatus";
+import { STORE_HOURS_LABEL } from "../../utils/storeHours";
 
-const menus = [
-  { id: 1, name: "Baso YA SALAM", category: "Kuah & Mie", price: 10000, image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700", description: "Baso pilihan dengan kuah gurih khas YA SALAM." },
-  { id: 2, name: "Mie Ayam", category: "Kuah & Mie", price: 10000, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700", description: "Mie lembut dengan topping ayam pilihan." },
-  { id: 3, name: "Mie Kocok", category: "Kuah & Mie", price: 12000, image: "https://images.unsplash.com/photo-1552611052-33e04de081de?w=700", description: "Mie dengan kuah hangat yang nikmat." },
-  { id: 4, name: "Sate Pilihan", category: "Snack", price: 15000, image: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=700", description: "Sajian sate dengan bumbu khas." },
-  { id: 5, name: "Nasi Uduk", category: "Sarapan & Nasi", price: 10000, image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700", description: "Nasi gurih dengan pelengkap pilihan." },
-  { id: 6, name: "Es Teh", category: "Minuman", price: 4000, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700", description: "Teh segar untuk menemani santapan." },
+const CATEGORY_ICONS = {
+  bowl: Soup,
+  grill: Flame,
+  rice: Sandwich,
+  snack: Sparkles,
+  coffee: Coffee,
+  pickle: Utensils
+};
 
-  { id: 7, name: "Baso Urat", category: "Kuah & Mie", price: 13000, image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700", description: "Baso urat kenyal dengan kuah gurih." },
-  { id: 8, name: "Mie Bakso", category: "Kuah & Mie", price: 14000, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700", description: "Perpaduan mie dan bakso favorit." },
-  { id: 9, name: "Nasi Goreng", category: "Sarapan & Nasi", price: 15000, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=700", description: "Nasi goreng dengan bumbu spesial." },
-  { id: 10, name: "Ayam Goreng", category: "Prasmanan", price: 16000, image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=700", description: "Ayam goreng gurih dan renyah." },
-  { id: 11, name: "Telur Balado", category: "Prasmanan", price: 7000, image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=700", description: "Telur dengan sambal balado nikmat." },
-  { id: 12, name: "Tempe Goreng", category: "Prasmanan", price: 3000, image: "https://images.unsplash.com/photo-1625938145744-e3805153993c?w=700", description: "Tempe goreng hangat dan renyah." },
-  { id: 13, name: "Pangsit Goreng", category: "Snack", price: 10000, image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700", description: "Pangsit renyah teman bersantai." },
-  { id: 14, name: "Sosis Bakar", category: "Snack", price: 8000, image: "https://images.unsplash.com/photo-1558030006-450675393462?w=700", description: "Sosis bakar dengan saus pilihan." },
-  { id: 15, name: "Kentang Goreng", category: "Snack", price: 10000, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=700", description: "Kentang goreng renyah dan gurih." },
-  { id: 16, name: "Es Jeruk", category: "Minuman", price: 5000, image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=700", description: "Minuman jeruk segar." },
-  { id: 17, name: "Kopi Susu", category: "Minuman", price: 8000, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=700", description: "Kopi susu dengan rasa creamy." },
-  { id: 18, name: "Air Mineral", category: "Minuman", price: 4000, image: "https://images.unsplash.com/photo-1523362628745-0c100150b504?w=700", description: "Air mineral dingin." }
-];
-
-const categories = [
-  { name: "Kuah & Mie", icon: Soup },
-  { name: "S3 & MBG", icon: Coffee },
-  { name: "Sarapan & Nasi", icon: Sandwich },
-  { name: "Prasmanan", icon: Flame }
-];
+const resolveCategoryIcon = ikon => CATEGORY_ICONS[ikon] ?? Utensils;
 
 const money = value =>
   new Intl.NumberFormat("id-ID", {
@@ -50,11 +35,45 @@ export default function HomePage({
   onOpenCart,
   onOpenProduct
 }) {
+  const [menus, setMenus] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [category, setCategory] = useState("Semua Menu");
   const [search, setSearch] = useState("");
-  const [favorites, setFavorites] = useState([1, 2]);
   const [activeTab, setActiveTab] = useState("Favorit");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const isStoreOpen = useStoreStatus();
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadCatalog = async () => {
+      try {
+        const catalog = await getMenuCatalog();
+        if (!isActive) return;
+
+        setMenus(catalog.menus);
+        setCategories(
+          catalog.categories.map(item => ({
+            ...item,
+            icon: resolveCategoryIcon(item.ikon)
+          }))
+        );
+      } catch {
+        if (!isActive) return;
+        setError("Gagal memuat menu. Pastikan server backend sedang berjalan.");
+      } finally {
+        if (isActive) setLoading(false);
+      }
+    };
+
+    loadCatalog();
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   const filteredMenus = useMemo(() => {
     return menus.filter(item => {
@@ -63,18 +82,10 @@ export default function HomePage({
       const matchSearch =
         item.name.toLowerCase().includes(search.toLowerCase());
       const matchTab =
-        activeTab !== "Favorit" || favorites.includes(item.id);
+        activeTab !== "Favorit" || item.isFavorit;
       return matchCategory && matchSearch && matchTab;
     });
-  }, [category, search, activeTab, favorites]);
-
-  const toggleFavorite = id => {
-    setFavorites(current =>
-      current.includes(id)
-        ? current.filter(item => item !== id)
-        : [...current, id]
-    );
-  };
+  }, [menus, category, search, activeTab]);
 
   return (
     <div className="ys-home">
@@ -144,17 +155,16 @@ export default function HomePage({
               src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700"
               alt="Baso YA SALAM"
             />
-            <span className="ys-image-decoration">♡</span>
           </div>
         </section>
 
         <div className="ys-store-status">
-          <div className="ys-status-left">
+          <div className={`ys-status-left${isStoreOpen ? "" : " closed"}`}>
             <span className="ys-status-dot" />
-            <strong>Buka Sekarang</strong>
+            <strong>{isStoreOpen ? "Buka Sekarang" : "Tutup"}</strong>
             <span className="ys-status-divider">|</span>
             <Clock size={16} />
-            <span>08.00 – 22.00</span>
+            <span>{STORE_HOURS_LABEL}</span>
           </div>
           <div className="ys-table-info">
             <MapPin size={16} />
@@ -162,13 +172,25 @@ export default function HomePage({
           </div>
         </div>
 
+        {!isStoreOpen && (
+          <div className="ys-closed-notice" role="status">
+            Toko sedang tutup
+          </div>
+        )}
+
         <section className="ys-menu-section" id="menu">
           <div className="ys-search-row">
             <div className="ys-search">
               <Search size={19} />
               <input
                 value={search}
-                onChange={event => setSearch(event.target.value)}
+                onChange={event => {
+                  const value = event.target.value;
+                  setSearch(value);
+                  if (value.trim() && activeTab === "Favorit") {
+                    setActiveTab("Semua Menu");
+                  }
+                }}
                 placeholder="Cari menu di YA SALAM..."
               />
               {search && (
@@ -250,32 +272,45 @@ export default function HomePage({
               </span>
               <h2>{activeTab === "Favorit" ? "Menu Favorit" : activeTab}</h2>
             </div>
-            <span className="ys-menu-count">{filteredMenus.length} menu tersedia</span>
+            <span className="ys-menu-count">
+              {loading ? "Memuat menu..." : `${filteredMenus.length} menu tersedia`}
+            </span>
           </div>
 
-          {filteredMenus.length > 0 ? (
+          {loading ? (
+            <div className="ys-empty-menu">
+              <Search size={30} />
+              <h3>Memuat menu...</h3>
+              <p>Sedang mengambil menu dari server.</p>
+            </div>
+          ) : error ? (
+            <div className="ys-empty-menu">
+              <Search size={30} />
+              <h3>Menu gagal dimuat</h3>
+              <p>{error}</p>
+            </div>
+          ) : filteredMenus.length > 0 ? (
             <div className="ys-product-grid">
-              {filteredMenus.map((item, index) => (
+              {filteredMenus.map(item => (
                 <article className="ys-product-card" key={item.id}>
                   <div
                     className="ys-product-image"
                     onClick={() => onOpenProduct?.(item)}
                   >
                     <img src={item.image} alt={item.name} loading="lazy" />
-                    {index === 0 && <span className="ys-product-tag">Favorit</span>}
-                    <button
-                      className={`ys-favorite ${favorites.includes(item.id) ? "liked" : ""}`}
-                      onClick={event => {
-                        event.stopPropagation();
-                        toggleFavorite(item.id);
-                      }}
-                      aria-label="Favorit"
+                    {item.isFavorit && <span className="ys-product-tag">Favorit</span>}
+                    <span
+                      className={`ys-favorite ys-favorite-static${item.isFavorit ? " liked" : ""}`}
+                      onClick={event => event.stopPropagation()}
+                      title={item.isFavorit ? "Menu favorit pilihan toko" : "Bukan menu favorit"}
+                      aria-label={item.isFavorit ? "Menu favorit" : "Bukan menu favorit"}
+                      role="img"
                     >
                       <Heart
                         size={17}
-                        fill={favorites.includes(item.id) ? "currentColor" : "none"}
+                        fill={item.isFavorit ? "currentColor" : "none"}
                       />
-                    </button>
+                    </span>
                   </div>
                   <div className="ys-product-info">
                     <span>{item.category}</span>
@@ -284,8 +319,11 @@ export default function HomePage({
                     <div className="ys-product-bottom">
                       <strong>{money(item.price)}</strong>
                       <button
+                        type="button"
                         onClick={() => onAddToCart?.(item)}
-                        aria-label={`Tambah ${item.name}`}
+                        disabled={!isStoreOpen}
+                        title={isStoreOpen ? `Tambah ${item.name}` : "Toko sedang tutup"}
+                        aria-label={isStoreOpen ? `Tambah ${item.name}` : "Toko sedang tutup"}
                       ><Plus size={19} /></button>
                     </div>
                   </div>
