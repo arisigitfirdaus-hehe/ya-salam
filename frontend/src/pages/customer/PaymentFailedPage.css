@@ -1,0 +1,182 @@
+﻿.ys-payment-failed {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #fffcf8;
+  color: #302824;
+  font-family: "Nunito", sans-serif;
+}
+
+.ys-failed-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 46px 42px 34px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #eee5dc;
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(73, 43, 32, .07);
+}
+
+.ys-failed-icon {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b94a4a;
+  background: #fff0ed;
+  border-radius: 50%;
+}
+
+.ys-failed-label {
+  display: inline-block;
+  padding: 7px 14px;
+  color: #a33d3d;
+  background: #fff0ed;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.ys-failed-card h1 {
+  margin: 18px 0 12px;
+  color: #762f3b;
+  font-size: 25px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.ys-failed-description {
+  max-width: 390px;
+  margin: 0 auto;
+  color: #826d63;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.ys-failed-notice {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 27px 0;
+  padding: 16px;
+  text-align: left;
+  color: #a64b32;
+  background: #fbf6f1;
+  border: 1px solid #eee5dc;
+  border-radius: 13px;
+}
+
+.ys-failed-notice div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ys-failed-notice strong {
+  color: #49382f;
+  font-size: 12px;
+}
+
+.ys-failed-notice span {
+  color: #a34a42;
+  font-size: 12px;
+}
+
+.ys-failed-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ys-failed-actions button {
+  width: 100%;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.ys-failed-primary {
+  color: #fff;
+  background: #8f2035;
+  border: 1px solid #8f2035;
+}
+
+.ys-failed-primary:hover {
+  background: #762f3b;
+}
+
+.ys-failed-secondary {
+  color: #762f3b;
+  background: #fff;
+  border: 1px solid #e7d8ce;
+}
+
+.ys-failed-secondary:hover {
+  background: #fbf6f1;
+}
+
+.ys-failed-help {
+  display: flex;
+  gap: 12px;
+  margin-top: 27px;
+  padding: 17px;
+  text-align: left;
+  color: #a64b32;
+  background: #fbf6f1;
+  border-radius: 12px;
+}
+
+.ys-failed-help svg {
+  flex-shrink: 0;
+}
+
+.ys-failed-help strong {
+  color: #762f3b;
+  font-size: 12px;
+}
+
+.ys-failed-help p {
+  margin: 5px 0 8px;
+  color: #826d63;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ys-failed-help button {
+  padding: 0;
+  color: #8f2035;
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .ys-failed-card {
+    padding: 35px 22px 27px;
+  }
+
+  .ys-failed-card h1 {
+    font-size: 22px;
+  }
+
+  .ys-failed-description {
+    font-size: 13px;
+  }
+}

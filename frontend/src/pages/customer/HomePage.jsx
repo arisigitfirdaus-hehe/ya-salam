@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 const menus = [
-  { id: 1, name: "Baso YA SALAM", category: "Kuah & Mie", price: 10000, image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700", description: "Baso pilihan dengan kuah gurih khas YA SALAM." },
+  { id: 1, name: "Baso YA SALAM", category: "Kuah & Mie", price: 10000, image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700", description: "Baso pilihan dengan kuah gurih khas YA SALAM.", stock: 0, available: false },
   { id: 2, name: "Mie Ayam", category: "Kuah & Mie", price: 10000, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700", description: "Mie lembut dengan topping ayam pilihan." },
   { id: 3, name: "Mie Kocok", category: "Kuah & Mie", price: 12000, image: "https://images.unsplash.com/photo-1552611052-33e04de081de?w=700", description: "Mie dengan kuah hangat yang nikmat." },
   { id: 4, name: "Sate Pilihan", category: "Snack", price: 15000, image: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=700", description: "Sajian sate dengan bumbu khas." },
@@ -48,6 +48,7 @@ export default function HomePage({
   cartCount = 0,
   onAddToCart,
   onOpenCart,
+  onOpenHistory,
   onOpenProduct
 }) {
   const [category, setCategory] = useState("Semua Menu");
@@ -256,35 +257,27 @@ export default function HomePage({
           {filteredMenus.length > 0 ? (
             <div className="ys-product-grid">
               {filteredMenus.map((item, index) => (
-                <article className="ys-product-card" key={item.id}>
+                <article className={`ys-product-card ${item.available === false || Number(item.stock) === 0 ? "is-unavailable" : ""}`} key={item.id} onClick={() => onOpenProduct?.(item)}>
                   <div
                     className="ys-product-image"
                     onClick={() => onOpenProduct?.(item)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={event => { if (event.key === "Enter") onOpenProduct?.(item); }}
                   >
                     <img src={item.image} alt={item.name} loading="lazy" />
+                    {(item.available === false || Number(item.stock) === 0) && <span className="ys-stock-badge">STOK HABIS</span>}
                     {index === 0 && <span className="ys-product-tag">Favorit</span>}
-                    <button
-                      className={`ys-favorite ${favorites.includes(item.id) ? "liked" : ""}`}
-                      onClick={event => {
-                        event.stopPropagation();
-                        toggleFavorite(item.id);
-                      }}
-                      aria-label="Favorit"
-                    >
-                      <Heart
-                        size={17}
-                        fill={favorites.includes(item.id) ? "currentColor" : "none"}
-                      />
-                    </button>
                   </div>
-                  <div className="ys-product-info">
+                  <div className="ys-product-info" onClick={() => onOpenProduct?.(item)}>
                     <span>{item.category}</span>
                     <h3>{item.name}</h3>
                     <p>{item.description}</p>
                     <div className="ys-product-bottom">
                       <strong>{money(item.price)}</strong>
                       <button
-                        onClick={() => onAddToCart?.(item)}
+                        onClick={event => { event.stopPropagation(); if (item.available !== false && Number(item.stock) !== 0) onAddToCart?.(item); }}
+                        disabled={item.available === false || Number(item.stock) === 0}
                         aria-label={`Tambah ${item.name}`}
                       ><Plus size={19} /></button>
                     </div>
@@ -318,10 +311,14 @@ export default function HomePage({
           </span>
           <span>Keranjang</span>
         </button>
-        <button onClick={onOpenCart}><ClipboardList size={20} /><span>Pesanan</span></button>
-        <button onClick={() => setActiveTab("Favorit")}><UserRound size={20} /><span>Profil</span></button>
+        <button onClick={onOpenHistory}><ClipboardList size={20} /><span>Pesanan</span></button>
       </nav>
     </div>
   );
 }
+
+
+
+
+
 

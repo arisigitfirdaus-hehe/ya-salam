@@ -606,8 +606,6 @@
   .ys-extra-card strong { font-size: 9px; }
   .ys-total-price strong { font-size: 18px; }
 }
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900;1000&display=swap');
-
 /* SAMAKAN FONT DENGAN HOME YA SALAM */
 .ys-detail,
 .ys-detail * {
@@ -744,5 +742,204 @@
   .ys-detail-main {
     width: 100% !important;
     margin: 0 !important;
+  }
+}
+
+/* DETAIL PAGE - CONSISTENT CUSTOMER NAVIGATION */
+.ys-detail-sidebar {
+  display: none !important;
+}
+
+.ys-detail-main {
+  width: 100% !important;
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding-bottom: 95px !important;
+}
+
+.ys-detail-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ys-detail {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+    overflow-x: clip;
+  }
+
+  .ys-detail-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding-bottom: 12px !important;
+  }
+
+  .ys-detail-bottom-nav {
+    position: fixed;
+    z-index: 100;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 760px;
+    height: calc(72px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 0;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    background: rgba(255, 253, 251, .98);
+    border-top: 1px solid #eee3dc;
+    box-shadow: 0 -4px 20px rgba(84, 35, 45, .09);
+    backdrop-filter: blur(16px);
+  }
+
+  .ys-detail-bottom-nav button {
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    min-height: 55px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 2px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    color: #94827b;
+    font-family: "Nunito", sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .ys-detail-bottom-nav button.active {
+    color: #8f2035;
+    background: #fbefec;
+  }
+
+  .ys-detail-nav-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ys-detail-nav-icon b {
+    position: absolute;
+    top: -6px;
+    right: -9px;
+    min-width: 16px;
+    height: 16px;
+    display: grid;
+    place-items: center;
+    padding: 0 4px;
+    border-radius: 20px;
+    color: white;
+    background: #8f2035;
+    font-size: 9px;
+    font-weight: 900;
+  }
+}
+
+@media (max-width: 380px) {
+  .ys-detail-bottom-nav {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .ys-detail-bottom-nav button {
+    font-size: 9px;
+  }
+
+  .ys-detail-bottom-nav button svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+
+/* FINAL: CONSISTENT CUSTOMER BOTTOM NAVIGATION */
+@media (max-width: 900px) {
+  .ys-detail-bottom-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 760px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-radius: 0 !important;
+    background: rgba(255,253,251,.98) !important;
+    border-top: 1px solid #eee3dc !important;
+    box-shadow: 0 -4px 20px rgba(84,35,45,.09) !important;
+  }
+}
+
+/* YA SALAM - NAVIGASI DETAIL KONSISTEN */
+.ys-detail {
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+.ys-detail-sidebar {
+  display: none !important;
+}
+
+.ys-detail-main {
+  width: 100% !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 0 16px 100px !important;
+}
+
+.ys-detail-bottom-nav {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  position: fixed !important;
+  z-index: 999 !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 0 !important;
+  transform: translateX(-50%) !important;
+  width: min(100%, 760px) !important;
+  min-height: 76px !important;
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom)) !important;
+  background: #fff !important;
+  border-top: 1px solid #eee5df !important;
+  box-shadow: 0 -5px 22px rgba(65, 38, 31, .07) !important;
+  gap: 4px !important;
+}
+
+.ys-detail-bottom-nav button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  min-height: 56px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  color: #887c76 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.ys-detail-bottom-nav button.active {
+  color: #8f2035 !important;
+  background: #fbefec !important;
+}
+
+.ys-detail-bottom-nav button svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+@media (max-width: 600px) {
+  .ys-detail-main {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 }

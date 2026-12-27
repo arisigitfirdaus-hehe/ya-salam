@@ -60,7 +60,8 @@ export default function ProductDetailPage({
   onBack,
   onAddToCart,
   cartCount = 0,
-  onOpenCart
+  onOpenCart,
+  onOpenHistory
 }) {
   const currentProduct = product || {
     id: 1,
@@ -130,17 +131,26 @@ export default function ProductDetailPage({
         </button>
       </header>
 
-      <aside className="ys-detail-sidebar">
-        <button onClick={onBack}><Home /><span>Beranda</span></button>
-        <button className="active"><Utensils /><span>Menu</span></button>
-        <button onClick={onOpenCart}>
-          <ShoppingCart />
-          <span>Keranjang</span>
-          {cartCount > 0 && <b>{cartCount}</b>}
+      <nav className="ys-detail-bottom-nav">
+        <button onClick={onBack}>
+          <Home size={21} />
+          <span>Beranda</span>
         </button>
-        <button onClick={onOpenCart}><ClipboardList /><span>Pesanan</span></button>
-        <button><UserRound /><span>Profil</span></button>
-      </aside>
+        <button className="active">
+          <Utensils size={21} />
+          <span>Menu</span>
+        </button>
+        <button onClick={onOpenCart}>
+          <span className="ys-detail-nav-icon">
+            <ShoppingCart size={21} />
+            {cartCount > 0 && <b>{cartCount}</b>}
+          </span>
+          <span>Keranjang</span>
+        </button>
+        <button onClick={onOpenHistory}><ClipboardList size={21} />
+          <span>Pesanan</span>
+        </button>
+      </nav>
 
       <main className="ys-detail-main">
         <div className="ys-detail-photo">
@@ -261,3 +271,7 @@ export default function ProductDetailPage({
     </div>
   );
 }
+
+
+
+

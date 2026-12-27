@@ -1,0 +1,199 @@
+﻿.ys-not-found {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #fffcf8;
+  font-family: "Nunito", sans-serif;
+  color: #302824;
+}
+
+.ys-not-found-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 48px 42px 34px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #eee5dc;
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(73, 43, 32, .07);
+}
+
+.ys-not-found-illustration {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 28px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8eee9;
+  border-radius: 50%;
+}
+
+.ys-search-circle {
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8f2035;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.ys-search-dot {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: #d77a50;
+}
+
+.ys-search-dot.dot-one {
+  width: 10px;
+  height: 10px;
+  top: 12px;
+  right: 15px;
+}
+
+.ys-search-dot.dot-two {
+  width: 7px;
+  height: 7px;
+  left: 8px;
+  top: 43px;
+}
+
+.ys-search-dot.dot-three {
+  width: 8px;
+  height: 8px;
+  bottom: 13px;
+  right: 28px;
+}
+
+.ys-not-found-label {
+  display: inline-block;
+  padding: 7px 13px;
+  color: #8f2035;
+  background: #f8eee9;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.ys-not-found-card h1 {
+  margin: 18px 0 12px;
+  color: #762f3b;
+  font-size: 25px;
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+.ys-not-found-description {
+  max-width: 390px;
+  margin: 0 auto;
+  color: #826d63;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.ys-not-found-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 26px 0;
+  padding: 15px;
+  text-align: left;
+  color: #765e52;
+  background: #fbf6f1;
+  border: 1px solid #eee5dc;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ys-not-found-info svg {
+  flex-shrink: 0;
+  color: #a64b32;
+}
+
+.ys-not-found-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ys-not-found-actions button {
+  min-height: 48px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.ys-not-found-primary {
+  color: #fff;
+  background: #8f2035;
+  border: 1px solid #8f2035;
+}
+
+.ys-not-found-primary:hover {
+  background: #762f3b;
+  transform: translateY(-1px);
+}
+
+.ys-not-found-secondary {
+  color: #762f3b;
+  background: #fff;
+  border: 1px solid #e7d8ce;
+}
+
+.ys-not-found-secondary:hover {
+  background: #fbf6f1;
+}
+
+.ys-not-found-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #f0e9e2;
+}
+
+.ys-not-found-footer span {
+  color: #762f3b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ys-not-found-footer p {
+  margin: 5px 0 0;
+  color: #99877d;
+  font-size: 11px;
+}
+
+@media (max-width: 520px) {
+  .ys-not-found {
+    padding: 20px 14px;
+  }
+
+  .ys-not-found-card {
+    padding: 36px 22px 28px;
+    border-radius: 19px;
+  }
+
+  .ys-not-found-card h1 {
+    font-size: 22px;
+  }
+
+  .ys-not-found-description {
+    font-size: 13px;
+  }
+}
