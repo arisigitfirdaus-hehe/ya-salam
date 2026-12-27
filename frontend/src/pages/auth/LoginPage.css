@@ -1,0 +1,754 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+.ys-login {
+  --ys-maroon: #7b1e2b;
+  --ys-maroon-deep: #651623;
+  --ys-cream: #f7e8d1;
+  --ys-cream-soft: #f1dfc7;
+  --ys-ink: #2e2525;
+  --ys-muted: #6f6461;
+  --ys-border: #e3d9d1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #faf5ee;
+  color: var(--ys-ink);
+  font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.ys-login *,
+.ys-login *::before,
+.ys-login *::after {
+  box-sizing: border-box;
+}
+
+.ys-login h1,
+.ys-login h2,
+.ys-login p {
+  margin: 0;
+}
+
+.ys-login-brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 66px clamp(42px, 5vw, 70px) 60px;
+  overflow: hidden;
+  background-color: #7b1e2b;
+  background-image:
+    radial-gradient(120% 90% at 16% 10%, rgba(255, 255, 255, 0.05), transparent 56%),
+    linear-gradient(158deg, rgba(255, 255, 255, 0.015) 0%, transparent 45%);
+  color: var(--ys-cream);
+}
+
+.ys-login-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ys-login-waves {
+  position: absolute;
+  color: rgba(238, 199, 176, 0.2);
+}
+
+.ys-login-waves-top {
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 46%;
+}
+
+.ys-login-waves-bottom {
+  bottom: 0;
+  left: 0;
+  width: 47%;
+  height: 38%;
+  transform: rotate(180deg);
+}
+
+.ys-login-square {
+  position: absolute;
+  top: 19%;
+  right: 23.5%;
+  width: 22px;
+  height: 22px;
+  border: 1.4px solid rgba(238, 199, 176, 0.22);
+  border-radius: 4px;
+  transform: rotate(-24deg);
+}
+
+.ys-login-cart {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(44.5%, 298px);
+  height: auto;
+  color: rgba(236, 186, 170, 0.32);
+}
+
+.ys-login-brand-head,
+.ys-login-brand-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.ys-login-brand-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.ys-login-brand-mark {
+  flex: none;
+  color: #f8ead5;
+}
+
+.ys-login-brand-text strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.3px;
+  color: #f9ecd8;
+}
+
+.ys-login-brand-text span {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.15px;
+  color: rgba(247, 232, 209, 0.88);
+}
+
+.ys-login-brand-copy {
+  margin-top: clamp(84px, 18vh, 152px);
+  max-width: 480px;
+}
+
+.ys-login-brand-copy h1 {
+  font-size: clamp(42px, 4.35vw, 59px);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.022em;
+  color: #f8ead4;
+}
+
+.ys-login-brand-copy p {
+  margin-top: 18px;
+  max-width: 424px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  color: rgba(246, 230, 207, 0.94);
+}
+
+.ys-login-role-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 27px;
+}
+
+.ys-login-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 33px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f5e5cc;
+  color: #781c29;
+  font-size: 12.8px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  box-shadow: 0 2px 8px rgba(45, 8, 14, 0.12);
+}
+
+.ys-login-role-badge svg {
+  flex: none;
+}
+
+.ys-login-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 36px 28px 60px;
+  background-color: #faf5ee;
+  background-image:
+    radial-gradient(90% 85% at 78% 15%, #fdf9f3 0%, rgba(253, 249, 243, 0) 62%),
+    radial-gradient(80% 80% at 14% 100%, #f6efe4 0%, rgba(246, 239, 228, 0) 68%);
+}
+
+.ys-login-card {
+  width: min(412px, 100%);
+  padding: 36px 32px 28px;
+  border: 1px solid rgba(123, 30, 43, 0.045);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow:
+    0 22px 55px rgba(86, 48, 36, 0.085),
+    0 3px 12px rgba(86, 48, 36, 0.04);
+}
+
+.ys-login-card-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--ys-maroon);
+}
+
+.ys-login-card-mark {
+  flex: none;
+  color: var(--ys-maroon);
+}
+
+.ys-login-card-logo span {
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.25px;
+}
+
+.ys-login .ys-login-card-title {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 27.5px;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.024em;
+  color: #2c2323;
+}
+
+.ys-login .ys-login-subtitle {
+  margin: 13px auto 0;
+  max-width: 308px;
+  text-align: center;
+  font-size: 13.2px;
+  font-weight: 500;
+  line-height: 1.52;
+  color: var(--ys-muted);
+}
+
+.ys-login-form {
+  margin-top: 24px;
+}
+
+.ys-login-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-bottom: 13px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.ys-login-alert svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.ys-login-alert-error {
+  border: 1px solid #f3d5d8;
+  background: #fdf1f2;
+  color: #a01f30;
+}
+
+.ys-login-alert-info {
+  border: 1px solid #efdfc9;
+  background: #fbf5ec;
+  color: #6d3a20;
+}
+
+.ys-login-field {
+  margin-bottom: 15px;
+}
+
+.ys-login-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.3px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  color: #322827;
+}
+
+.ys-login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ys-login-input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #756a66;
+}
+
+.ys-login-input-wrap input {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 13px 0 38px;
+  border: 1px solid var(--ys-border);
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #2e2524;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ys-login-input-wrap input::placeholder {
+  color: #a89e99;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.ys-login-input-wrap input:hover:not(:disabled) {
+  border-color: #d5c8be;
+}
+
+.ys-login-input-wrap input:focus {
+  border-color: #8a3040;
+  box-shadow: 0 0 0 3px rgba(123, 30, 43, 0.1);
+}
+
+.ys-login-input-wrap input:disabled {
+  background: #fdfbf9;
+  color: #8d817d;
+  cursor: not-allowed;
+}
+
+.ys-login-password-wrap input {
+  padding-right: 42px;
+}
+
+.ys-login-password-wrap input::placeholder {
+  color: #3a302e;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+}
+
+.ys-login-password-wrap input:focus::placeholder {
+  color: transparent;
+}
+
+.ys-login-eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6c5f5b;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.ys-login-eye:hover {
+  color: var(--ys-maroon);
+  background: #faf2ee;
+}
+
+.ys-login-eye:focus-visible {
+  outline: 2px solid rgba(123, 30, 43, 0.55);
+  outline-offset: 1px;
+}
+
+.ys-login-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 13px;
+}
+
+.ys-login-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #473b39;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ys-login-remember input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 1.5px solid #d7cbc2;
+  border-radius: 4px;
+  background-color: #ffffff;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 11px 11px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ys-login-remember input:hover:not(:disabled) {
+  border-color: #bca99c;
+}
+
+.ys-login-remember input:checked {
+  border-color: var(--ys-maroon);
+  background-color: var(--ys-maroon);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.4 6.3 4.8 8.7 9.6 3.6' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.ys-login-remember input:focus-visible {
+  outline: 2px solid rgba(123, 30, 43, 0.35);
+  outline-offset: 2px;
+}
+
+.ys-login-remember input:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.ys-login-forgot {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ys-maroon);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.ys-login-forgot:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ys-login-forgot:focus-visible {
+  outline: 2px solid rgba(123, 30, 43, 0.5);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.ys-login-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 42px;
+  margin-top: 17px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ys-maroon);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 18px rgba(123, 30, 43, 0.18);
+  cursor: pointer;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+.ys-login-submit:hover:not(:disabled) {
+  background: var(--ys-maroon-deep);
+  box-shadow: 0 10px 22px rgba(123, 30, 43, 0.24);
+}
+
+.ys-login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ys-login-submit:focus-visible {
+  outline: 2px solid var(--ys-maroon);
+  outline-offset: 3px;
+}
+
+.ys-login-submit:disabled {
+  opacity: 0.78;
+  cursor: wait;
+}
+
+.ys-login-spinner {
+  animation: ys-login-spin 0.85s linear infinite;
+}
+
+@keyframes ys-login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ys-login .ys-login-note {
+  margin: 14px auto 0;
+  max-width: 336px;
+  text-align: center;
+  font-size: 11.3px;
+  font-weight: 400;
+  line-height: 1.56;
+  color: #7d716d;
+}
+
+.ys-login-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 13px;
+  color: var(--ys-maroon);
+  font-size: 12.3px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.ys-login-back:hover {
+  color: #5d1420;
+}
+
+.ys-login-back:focus-visible {
+  outline: 2px solid rgba(123, 30, 43, 0.55);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ys-login-back svg {
+  flex: none;
+}
+
+@media (max-width: 1180px) {
+  .ys-login-brand-panel {
+    padding: 48px 38px 46px;
+  }
+
+  .ys-login-brand-copy {
+    margin-top: clamp(56px, 13vh, 118px);
+  }
+
+  .ys-login-brand-copy h1 {
+    font-size: clamp(38px, 4.5vw, 50px);
+  }
+
+  .ys-login-brand-copy p {
+    max-width: 370px;
+    font-size: 15.5px;
+  }
+
+  .ys-login-role-badges {
+    margin-top: 22px;
+  }
+
+  .ys-login-card {
+    padding: 28px 26px 26px;
+  }
+
+  .ys-login-form-panel {
+    padding: 32px 22px 54px;
+  }
+}
+
+@media (max-width: 940px) {
+  .ys-login {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ys-login-brand-panel {
+    min-height: 0;
+    padding: 30px 30px 34px;
+  }
+
+  .ys-login-brand-copy {
+    margin-top: 26px;
+    max-width: 620px;
+  }
+
+  .ys-login-brand-copy h1 {
+    font-size: clamp(31px, 5.6vw, 42px);
+  }
+
+  .ys-login-brand-copy p {
+    margin-top: 12px;
+    max-width: 510px;
+    font-size: 14px;
+  }
+
+  .ys-login-role-badges {
+    margin-top: 18px;
+  }
+
+  .ys-login-brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
+  .ys-login-brand-text strong {
+    font-size: 19px;
+  }
+
+  .ys-login-waves-bottom,
+  .ys-login-cart {
+    display: none;
+  }
+
+  .ys-login-waves-top {
+    width: 48%;
+    height: 100%;
+  }
+
+  .ys-login-square {
+    top: 24%;
+    right: 18%;
+  }
+
+  .ys-login-form-panel {
+    align-items: flex-start;
+    min-height: 0;
+    padding: 26px 20px 44px;
+  }
+
+  .ys-login-card {
+    width: min(430px, 100%);
+    padding: 28px 28px 26px;
+  }
+}
+
+@media (max-width: 560px) {
+  .ys-login-brand-panel {
+    padding: 22px 20px 26px;
+  }
+
+  .ys-login-brand-head {
+    gap: 9px;
+  }
+
+  .ys-login-brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ys-login-brand-text strong {
+    font-size: 17px;
+  }
+
+  .ys-login-brand-text span {
+    font-size: 9.5px;
+    margin-top: 3px;
+  }
+
+  .ys-login-brand-copy {
+    margin-top: 20px;
+  }
+
+  .ys-login-brand-copy h1 {
+    font-size: 30px;
+  }
+
+  .ys-login-brand-copy p {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .ys-login-role-badges {
+    margin-top: 14px;
+    gap: 7px;
+  }
+
+  .ys-login-role-badge {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .ys-login-role-badge svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ys-login-waves-top {
+    width: 55%;
+    opacity: 0.85;
+  }
+
+  .ys-login-square {
+    display: none;
+  }
+
+  .ys-login-form-panel {
+    padding: 20px 14px 34px;
+  }
+
+  .ys-login-card {
+    padding: 24px 20px 24px;
+    border-radius: 18px;
+  }
+
+  .ys-login .ys-login-card-title {
+    margin-top: 14px;
+    font-size: 23px;
+  }
+
+  .ys-login .ys-login-subtitle {
+    font-size: 12.5px;
+  }
+
+  .ys-login-form {
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ys-login-card {
+    padding: 22px 16px;
+  }
+
+  .ys-login-brand-copy h1 {
+    font-size: 27px;
+  }
+}
