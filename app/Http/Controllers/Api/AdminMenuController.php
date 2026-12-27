@@ -26,6 +26,7 @@ class AdminMenuController extends Controller
             'stok' => ['nullable', 'integer', 'min:0'],
             'satuan' => ['nullable', 'string', 'max:255'],
             'is_aktif' => ['nullable', 'boolean'],
+            'is_favorit' => ['nullable', 'boolean'],
             'varian' => ['required', 'array', 'min:1'],
             'varian.*.label' => ['required', 'string', 'max:255'],
             'varian.*.harga' => ['required', 'integer', 'min:0'],
@@ -47,6 +48,7 @@ class AdminMenuController extends Controller
                     'stok' => $validated['stok'] ?? 0,
                     'satuan' => $validated['satuan'] ?? 'porsi',
                     'is_aktif' => $validated['is_aktif'] ?? true,
+                    'is_favorit' => $validated['is_favorit'] ?? false,
                 ]);
 
                 foreach ($validated['varian'] as $varian) {
@@ -92,6 +94,7 @@ class AdminMenuController extends Controller
             'stok' => ['sometimes', 'integer', 'min:0'],
             'satuan' => ['nullable', 'string', 'max:255'],
             'is_aktif' => ['sometimes', 'boolean'],
+            'is_favorit' => ['sometimes', 'boolean'],
             'varian' => ['sometimes', 'array', 'min:1'],
             'varian.*.id' => [
                 'nullable',
@@ -114,7 +117,7 @@ class AdminMenuController extends Controller
             DB::transaction(function () use ($menu, $validated, $newFotoPath) {
                 $data = [];
 
-                foreach (['kategori_id', 'nama', 'deskripsi', 'stok', 'satuan', 'is_aktif'] as $attribute) {
+                foreach (['kategori_id', 'nama', 'deskripsi', 'stok', 'satuan', 'is_aktif', 'is_favorit'] as $attribute) {
                     if (array_key_exists($attribute, $validated)) {
                         $data[$attribute] = $validated[$attribute];
                     }
@@ -208,11 +211,13 @@ class AdminMenuController extends Controller
             }
         }
 
-        if (is_string($request->input('is_aktif'))) {
-            $isAktif = strtolower(trim($request->input('is_aktif')));
+        foreach (['is_aktif', 'is_favorit'] as $flag) {
+            if (is_string($request->input($flag))) {
+                $value = strtolower(trim($request->input($flag)));
 
-            if (in_array($isAktif, ['true', 'false'], true)) {
-                $request->merge(['is_aktif' => $isAktif === 'true']);
+                if (in_array($value, ['true', 'false'], true)) {
+                    $request->merge([$flag => $value === 'true']);
+                }
             }
         }
     }
@@ -229,6 +234,7 @@ class AdminMenuController extends Controller
             'stok' => $menu->stok,
             'satuan' => $menu->satuan,
             'is_aktif' => $menu->is_aktif,
+            'is_favorit' => $menu->is_favorit,
             'varian' => $menu->varian->map(fn (MenuVarian $varian) => [
                 'id' => $varian->id,
                 'menu_id' => $varian->menu_id,

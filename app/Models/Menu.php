@@ -16,6 +16,7 @@ class Menu extends Model
         'stok',
         'satuan',
         'is_aktif',
+        'is_favorit',
     ];
 
     protected function casts(): array
@@ -23,6 +24,7 @@ class Menu extends Model
         return [
             'stok' => 'integer',
             'is_aktif' => 'boolean',
+            'is_favorit' => 'boolean',
         ];
     }
 
