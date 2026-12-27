@@ -240,6 +240,7 @@ class YaSalamMenuSeeder extends Seeder
                         'stok' => 50,
                         'satuan' => $dataMenu['satuan'],
                         'is_aktif' => true,
+                        'is_favorit' => in_array($dataMenu['nama'], ['Baso Ya Salam', 'Mie Ayam'], true),
                     ],
                 );
 

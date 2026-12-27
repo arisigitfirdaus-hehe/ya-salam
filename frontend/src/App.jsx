@@ -1,8 +1,10 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import HomePage from "./pages/customer/HomePage";
 import ProductDetailPage from "./pages/customer/ProductDetailPage";
 import LoginPage from "./pages/auth/LoginPage";
 import StaffDashboardPage from "./pages/staff/StaffDashboardPage";
+import { useCart } from "./hooks/useCart";
+import { useStoreStatus } from "./hooks/useStoreStatus";
 import {
   clearAuth,
   getRoleHome,
@@ -26,6 +28,16 @@ export default function App() {
   const [auth, setAuth] = useState(getStoredAuth);
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const tableNumber = params.get("table");
+  const isStoreOpen = useStoreStatus();
+  const { addItem, totalItems } = useCart();
+
+  const handleAddToCart = (menu) => {
+    if (!isStoreOpen) {
+      return;
+    }
+
+    addItem(menu);
+  };
 
   const redirect = useCallback((hash) => {
     if (window.location.hash !== hash) {
@@ -104,9 +116,9 @@ export default function App() {
   return (
     <HomePage
       tableNumber={tableNumber}
-      cartCount={0}
-      onAddToCart={(item) => console.log("Tambah:", item)}
-      onOpenCart={() => alert("Keranjang belanja")}
+      cartCount={totalItems}
+      onAddToCart={handleAddToCart}
+      onOpenCart={() => console.log("Buka keranjang")}
       onOpenProduct={(item) => setSelectedProduct(item)}
     />
   );
