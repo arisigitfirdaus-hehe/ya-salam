@@ -1,10 +1,11 @@
 ﻿import "./CashPaymentPage.css";
 import { useState } from "react";
 import {
-  ArrowLeft, Store, CookingPot, Wallet, Clock3,
+  ArrowLeft, Store, Wallet, Clock3,
   QrCode, ClipboardList, ArrowRight, AlertCircle,
   CheckCircle2
 } from "lucide-react";
+import OrderQrCode from "../../components/common/OrderQrCode";
 
 const rupiah = (value) =>
   new Intl.NumberFormat("id-ID", {
@@ -16,8 +17,14 @@ const rupiah = (value) =>
 export default function CashPaymentPage({ order, onBack, onViewOrder }) {
   const [showInfo, setShowInfo] = useState(false);
 
-  const orderCode = order?.orderCode || "YS-000256";
+  const orderCode = order?.orderCode || "-";
   const total = order?.total || 0;
+  const paymentStatus = order?.paymentStatus || "pending";
+  const statusText = paymentStatus === "paid"
+    ? "Pembayaran Berhasil"
+    : paymentStatus === "failed"
+      ? "Pembayaran Ditolak"
+      : "Menunggu Pembayaran";
 
   return (
     <div className="ys-cash-page">
@@ -74,20 +81,26 @@ export default function CashPaymentPage({ order, onBack, onViewOrder }) {
 
         <section className="ys-cash-order-code-display">
           <div className="ys-cash-qr-placeholder">
-            <QrCode size={105} strokeWidth={1.5} />
+            {orderCode && orderCode !== "-"
+              ? <OrderQrCode value={orderCode} className="ys-cash-order-qr" />
+              : <QrCode size={105} strokeWidth={1.5} />}
           </div>
-          <strong>Tunjukkan kode pesanan ini ke kasir</strong>
+          <strong>Tunjukkan QR ini ke kasir</strong>
           <span>{orderCode}</span>
           <p>
-            Kasir akan menggunakan kode pesanan untuk menemukan transaksi kamu.
+            Kasir akan memindai QR atau memasukkan kode pesanan untuk menemukan transaksi kamu.
           </p>
         </section>
 
         <div className="ys-cash-status">
-          <Clock3 size={21} />
+          {paymentStatus === "paid"
+            ? <CheckCircle2 size={21} />
+            : paymentStatus === "failed"
+              ? <AlertCircle size={21} />
+              : <Clock3 size={21} />}
           <div>
             <span>Status Pembayaran</span>
-            <strong>Menunggu Pembayaran</strong>
+            <strong>{statusText}</strong>
           </div>
         </div>
 

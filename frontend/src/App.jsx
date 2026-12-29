@@ -1,4 +1,4 @@
-﻿﻿import OrderCompletedPage from "./pages/customer/OrderCompletedPage";
+﻿import OrderCompletedPage from "./pages/customer/OrderCompletedPage";
 import OrderOnTheWayPage from "./pages/customer/OrderOnTheWayPage";
 import PaymentExpiredPage from "./pages/customer/PaymentExpiredPage";
 import PaymentFailedPage from "./pages/customer/PaymentFailedPage";
@@ -23,8 +23,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 // import ProductDetailPage from "./pages/customer/ProductDetailPage";
 import LoginPage from "./pages/auth/LoginPage";
 import StaffDashboardPage from "./pages/staff/StaffDashboardPage";
-import { useCart } from "./hooks/useCart";
-import { useStoreStatus } from "./hooks/useStoreStatus";
+import { createOrder as createOrderRequest, getOrderByCode, payOrder as payOrderRequest } from "./services/orderService";
 import {
   clearAuth,
   getRoleHome,
@@ -35,6 +34,16 @@ import {
 function readRoute() {
   const rawHash = window.location.hash.replace(/^#\/?/, "");
   const segment = rawHash.split(/[/?]/)[0].toLowerCase();
+
+  // Deteksi pathname langsung (tanpa hash), contoh: /kasir, /login, /beranda
+  const pathSegment = window.location.pathname
+    .replace(/^\//, "")
+    .split(/[/?]/)[0]
+    .toLowerCase();
+
+  if (pathSegment === "login") return { name: "login" };
+  if (pathSegment === "beranda") return { name: "home" };
+  if (STAFF_ROLES.includes(pathSegment)) return { name: "staff", role: pathSegment };
 
   if (segment === "login") return { name: "login" };
   if (STAFF_ROLES.includes(segment)) return { name: "staff", role: segment };
@@ -53,16 +62,6 @@ export default function App() {
   const [auth, setAuth] = useState(getStoredAuth);
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const tableNumber = params.get("table");
-  const isStoreOpen = useStoreStatus();
-  const { addItem, totalItems } = useCart();
-
-  const handleAddToCart = (menu) => {
-    if (!isStoreOpen) {
-      return;
-    }
-
-    addItem(menu);
-  };
 
   const redirect = useCallback((hash) => {
     if (window.location.hash !== hash) {
@@ -79,6 +78,29 @@ export default function App() {
 
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  // Alihkan pathname langsung (contoh: /kasir, /login, /beranda) ke hash URL
+  // agar pengecekan login di staff protection berjalan dengan benar.
+  useEffect(() => {
+    const pathSegment = window.location.pathname
+      .replace(/^\//, "")
+      .split(/[/?]/)[0]
+      .toLowerCase();
+    const hashSegment = window.location.hash
+      .replace(/^#\/?/, "")
+      .split(/[/?]/)[0]
+      .toLowerCase();
+
+    if (pathSegment && !hashSegment) {
+      if (
+        pathSegment === "login" ||
+        pathSegment === "beranda" ||
+        STAFF_ROLES.includes(pathSegment)
+      ) {
+        window.location.replace(`#${pathSegment}`);
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -151,6 +173,7 @@ export default function App() {
 
       return [...current, {
         id,
+        menu_id: Number(product.menu_id ?? product.menuId ?? product.id ?? 0),
         name: product.name,
         variant,
         toppings,
@@ -174,20 +197,74 @@ export default function App() {
     setCartItems(current => current.filter(item => item.id !== id));
   };
 
-  const createOrder = (order) => {
-    const orderCode = `YS-${Date.now().toString().slice(-6)}`;
-
+  const createOrder = async (order) => {
+    const created = await createOrderRequest(order);
     const completeOrder = {
       ...order,
-      orderCode,
-      paymentStatus: "pending",
-      orderStatus: "preparing",
-      createdAt: new Date().toISOString()
+      ...created,
+      items: Array.isArray(created?.items) && created.items.length > 0
+        ? created.items
+        : order.items,
+      orderCode: created?.orderCode || "",
+      paymentStatus: created?.paymentStatus || "pending",
+      orderStatus: created?.orderStatus || "confirmed",
+      createdAt: created?.createdAt || new Date().toISOString()
     };
 
     setOrderData(completeOrder);
     setOrderHistory(current => [completeOrder, ...current]);
-    setPage(order.payment === "qris" ? "qris" : "cash");
+    setCartItems([]);
+    setPage(completeOrder.payment === "qris" ? "qris" : "cash");
+    return completeOrder;
+  };
+
+  const payQrisOrder = async () => {
+    const code = orderData?.orderCode;
+    if (!code) throw new Error("Kode pesanan tidak tersedia.");
+
+    const fresh = await payOrderRequest(code, orderData);
+    const merged = {
+      ...orderData,
+      ...fresh,
+      items: Array.isArray(fresh.items) && fresh.items.length > 0
+        ? fresh.items
+        : (orderData?.items || []),
+      subtotal: orderData?.subtotal ?? fresh.subtotal,
+      serviceFee: orderData?.serviceFee ?? fresh.serviceFee,
+      phone: orderData?.phone ?? fresh.phone,
+    };
+    setOrderData(merged);
+    setOrderHistory(current =>
+      current.map(item => item?.orderCode === code ? merged : item)
+    );
+    setPage("status");
+    return merged;
+  };
+
+  const refreshOrderStatus = async () => {
+    const code = orderData?.orderCode;
+    if (!code) return orderData;
+
+    try {
+      const fresh = await getOrderByCode(code, orderData);
+      const merged = {
+        ...orderData,
+        ...fresh,
+        items: Array.isArray(fresh.items) && fresh.items.length > 0
+          ? fresh.items
+          : (orderData?.items || []),
+        subtotal: orderData?.subtotal ?? fresh.subtotal,
+        serviceFee: orderData?.serviceFee ?? fresh.serviceFee,
+        phone: orderData?.phone ?? fresh.phone,
+      };
+      setOrderData(merged);
+      setOrderHistory(current =>
+        current.map(item => item?.orderCode === code ? merged : item)
+      );
+      return merged;
+    } catch {
+      return orderData;
+    }
   };
 
   if (page === "store-closed") {
@@ -291,7 +368,10 @@ if (page === "history") {
     return (
       <OrderConfirmationPage
         order={orderData}
-        onBack={() => setPage("status")}
+        onBack={async () => {
+          await refreshOrderStatus();
+          setPage("status");
+        }}
         onHome={() => setPage("home")}
         onTrackOrder={() => setPage("track")}
       />
@@ -313,7 +393,7 @@ if (page === "history") {
       <QrisPaymentPage
         order={orderData}
         onBack={() => setPage("checkout")}
-        onCheckStatus={() => setPage("status")}
+        onPay={payQrisOrder}
       />
     );
   }
@@ -323,7 +403,10 @@ if (page === "history") {
       <CashPaymentPage
         order={orderData}
         onBack={() => setPage("checkout")}
-        onViewOrder={() => setPage("status")}
+        onViewOrder={async () => {
+          await refreshOrderStatus();
+          setPage("status");
+        }}
       />
     );
   }

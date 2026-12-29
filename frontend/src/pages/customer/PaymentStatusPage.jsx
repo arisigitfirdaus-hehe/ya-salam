@@ -1,7 +1,7 @@
 ﻿import "./PaymentStatusPage.css";
 import {
   ArrowLeft, CheckCircle2, Clock3, XCircle,
-  Store, ClipboardList, Wallet, QrCode, Banknote,
+  Store, ClipboardList, QrCode, Banknote,
   ShoppingBag, ArrowRight, ShieldCheck
 } from "lucide-react";
 

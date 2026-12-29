@@ -26,17 +26,26 @@ export default function CheckoutPage({
   const [payment, setPayment] = useState("qris");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const subtotal = useMemo(
-    () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    () => items.reduce(
+      (sum, item) => sum + Number(item?.price || 0) * Number(item?.quantity || 0),
+      0
+    ),
     [items]
   );
 
   const serviceFee = items.length > 0 ? 2000 : 0;
   const total = subtotal + serviceFee;
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalItems = items.reduce(
+    (sum, item) => sum + Number(item?.quantity || 0),
+    0
+  );
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (busy || submitted) return;
+
     if (!name.trim()) {
       setError("Nama pemesan wajib diisi.");
       return;
@@ -47,7 +56,7 @@ export default function CheckoutPage({
       return;
     }
 
-    if (items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
       setError("Keranjang kamu masih kosong.");
       return;
     }
@@ -65,9 +74,16 @@ export default function CheckoutPage({
       total
     };
 
-    onCreateOrder?.(order);
-    setSubmitted(true);
+    setBusy(true);
     setError("");
+    try {
+      await onCreateOrder?.(order);
+      setSubmitted(true);
+    } catch (err) {
+      setError(err?.message || "Gagal membuat pesanan. Coba lagi.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -225,7 +241,7 @@ export default function CheckoutPage({
               onClick={() => setPayment("qris")}
             >
               <QrCode size={33} />
-              <span><strong>QRIS</strong><small>Pembayaran digital lebih praktis</small></span>
+              <span><strong>QRIS / DANA</strong><small>Bayar mandiri via DANA atau scan QRIS</small></span>
               <i>{payment === "qris" && <CheckCircle2 size={20} />}</i>
             </button>
 
@@ -253,10 +269,10 @@ export default function CheckoutPage({
         <button
           className="ys-checkout-submit"
           onClick={handleSubmit}
-          disabled={submitted}
+          disabled={busy || submitted}
         >
           <ClipboardList size={23} />
-          {submitted ? "Pesanan Disiapkan" : "Buat Pesanan"}
+          {busy ? "Memproses Pesanan…" : submitted ? "Pesanan Dibuat" : "Buat Pesanan"}
           <ArrowRight size={24} />
         </button>
       </main>

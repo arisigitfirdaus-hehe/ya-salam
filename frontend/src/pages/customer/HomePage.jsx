@@ -83,7 +83,11 @@ export default function HomePage({
       const matchSearch =
         item.name.toLowerCase().includes(search.toLowerCase());
       const matchTab =
-        activeTab !== "Favorit" || item.isFavorit;
+        activeTab === "Favorit"
+          ? item.isFavorit
+          : activeTab === "Rekomendasi"
+            ? Number(item.stock) > 0
+            : true;
       return matchCategory && matchSearch && matchTab;
     });
   }, [menus, category, search, activeTab]);
@@ -123,9 +127,12 @@ export default function HomePage({
             <button className="ys-icon-button" aria-label="Notifikasi">
               <Bell />
             </button>
-            <button className="ys-cart-button" onClick={onOpenCart}>
+            <button
+              className="ys-cart-button"
+              onClick={onOpenCart}
+              aria-label={cartCount > 0 ? `Keranjang, ${cartCount} item` : "Keranjang"}
+            >
               <ShoppingBag size={18} />
-              <span>Keranjang</span>
               {cartCount > 0 && <b>{cartCount}</b>}
             </button>
           </div>
@@ -316,11 +323,11 @@ export default function HomePage({
                         }
                       }}
                     >
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        loading="lazy"
-                      />
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} loading="lazy" />
+                      ) : (
+                        <div className="ys-placeholder">-</div>
+                      )}
 
                       {isOutOfStock && (
                         <span className="ys-stock-badge">STOK HABIS</span>

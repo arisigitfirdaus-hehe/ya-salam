@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import {
   ArrowLeft, Heart, Home, Utensils, ShoppingCart,
-  ClipboardList, UserRound, Layers3, Pencil,
+  ClipboardList, Layers3, Pencil,
   Minus, Plus, Check, Soup, Star
 } from "lucide-react";
 
@@ -13,46 +13,19 @@ const formatRupiah = (value) =>
     maximumFractionDigits: 0
   }).format(value);
 
-const productOptions = {
-  "Baso YA SALAM": {
-    variants: [
-      { name: "Kecil", price: 10000 },
-      { name: "Besar", price: 15000 }
-    ],
-    extras: [
-      { name: "Bakso Urat", price: 3000, image: "🥘" },
-      { name: "Tahu Bakso", price: 2000, image: "🧈" },
-      { name: "Mie Ekstra", price: 3000, image: "🍜" }
-    ]
-  },
-  "Mie Ayam": {
-    variants: [
-      { name: "Biasa", price: 10000 },
-      { name: "Spesial", price: 15000 }
-    ],
-    extras: [
-      { name: "Bakso", price: 3000, image: "🥘" },
-      { name: "Pangsit", price: 2000, image: "🥟" },
-      { name: "Ayam Ekstra", price: 4000, image: "🍗" }
-    ]
-  },
-  "Mie Kocok": {
-    variants: [
-      { name: "Biasa", price: 12000 },
-      { name: "Spesial", price: 15000 }
-    ],
-    extras: [
-      { name: "Bakso", price: 3000, image: "🥘" },
-      { name: "Kikil Ekstra", price: 5000, image: "🍖" },
-      { name: "Mie Ekstra", price: 3000, image: "🍜" }
-    ]
-  },
-  default: {
-    variants: [],
-    extras: [
-      { name: "Porsi Tambahan", price: 3000, image: "🍽️" }
-    ]
-  }
+const mapVariants = (product) => {
+  if (!Array.isArray(product?.varian)) return [];
+
+  return product.varian
+    .filter(item => item && typeof item === "object")
+    .map(item => {
+      const price = Number(item.harga ?? item.price);
+      return {
+        id: item.id ?? item.label ?? item.nama,
+        name: String(item.label ?? item.nama ?? "Porsi"),
+        price: Number.isFinite(price) ? Math.max(0, price) : 0
+      };
+    });
 };
 
 export default function ProductDetailPage({
@@ -65,23 +38,33 @@ export default function ProductDetailPage({
 }) {
   const currentProduct = product || {
     id: 1,
-    name: "Baso YA SALAM",
-    category: "Kuah & Mie",
+    name: "Baso Ya Salam",
+    category: "Bakso & Mie",
     price: 10000,
-    image: "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=1000",
-    description: "Baso homemade dengan kuah kaldu gurih, daging pilihan, dan tekstur kenyal khas YA SALAM."
+    image: null,
+    description: "Baso homemade dengan kuah kaldu gurih, daging pilihan, dan tekstur kenyal khas YA SALAM.",
+    varian: [
+      { id: "kecil", label: "Kecil", harga: 10000 },
+      { id: "besar", label: "Besar", harga: 15000 }
+    ]
   };
 
-  const options = productOptions[currentProduct.name] || productOptions.default;
-  const [variant, setVariant] = useState(options.variants[0]?.name || "");
+  const options = {
+    variants: mapVariants(currentProduct),
+    extras: Array.isArray(currentProduct.extras) ? currentProduct.extras : []
+  };
+  const variantOptions = options.variants;
+  const [variant, setVariant] = useState(variantOptions[0]?.name || "");
   const [extras, setExtras] = useState([]);
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
   const [favorite, setFavorite] = useState(false);
 
   const basePrice =
-    options.variants.find(item => item.name === variant)?.price ??
-    currentProduct.price;
+    variantOptions.find(item => item.name === variant)?.price ??
+    Number(currentProduct.price || 0);
+  const rating = Number(currentProduct.rating || 0);
+  const reviewCount = Number(currentProduct.reviewCount || 0);
 
   const extraPrice = useMemo(
     () => extras.reduce((total, item) => total + item.price, 0),
@@ -154,7 +137,13 @@ export default function ProductDetailPage({
 
       <main className="ys-detail-main">
         <div className="ys-detail-photo">
-          <img src={currentProduct.image} alt={currentProduct.name} />
+          {currentProduct.image ? (
+            <img src={currentProduct.image} alt={currentProduct.name} />
+          ) : (
+            <div className="ys-detail-photo-empty">
+              <Soup size={84} strokeWidth={1.4} />
+            </div>
+          )}
           <span className="ys-photo-label">Menu Favorit YA SALAM</span>
         </div>
 
@@ -165,11 +154,15 @@ export default function ProductDetailPage({
                 <Star size={14} fill="currentColor" /> Menu Favorit
               </span>
               <h1>{currentProduct.name}</h1>
-              <div className="ys-detail-rating">
-                <Star size={17} fill="currentColor" />
-                <strong>4.9</strong>
-                <span>(342 Ulasan)</span>
-              </div>
+              {Number.isFinite(rating) && rating > 0 && (
+                <div className="ys-detail-rating">
+                  <Star size={17} fill="currentColor" />
+                  <strong>{rating.toFixed(1)}</strong>
+                  {Number.isFinite(reviewCount) && reviewCount > 0 && (
+                    <span>({reviewCount} Ulasan)</span>
+                  )}
+                </div>
+              )}
               <p>{currentProduct.description}</p>
             </div>
 
@@ -180,11 +173,11 @@ export default function ProductDetailPage({
             </div>
           </section>
 
-          {options.variants.length > 0 && (
+          {variantOptions.length > 0 && (
             <section className="ys-option-section">
               <h2><Soup size={22} /> Pilih Ukuran</h2>
               <div className="ys-variant-grid">
-                {options.variants.map(item => (
+                {variantOptions.map(item => (
                   <button
                     key={item.name}
                     className={`ys-variant-card ${variant === item.name ? "selected" : ""}`}

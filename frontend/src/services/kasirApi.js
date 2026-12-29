@@ -2,6 +2,7 @@ import { getStoredAuth } from "../utils/auth.js";
 
 export const USE_DUMMY = false;
 const BASE = (import.meta.env?.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "");
+const STORAGE_BASE = (import.meta.env?.VITE_STORAGE_URL || "http://localhost:8000/storage").replace(/\/$/, "");
 
 // Gunakan pembaca sesi Login: yasalam_staff_auth di localStorage/sessionStorage.
 function getToken() {
@@ -30,13 +31,104 @@ async function request(path, { method = "GET", body } = {}) {
 
 const call = (path, opt) => (USE_DUMMY ? Promise.resolve(null) : request(path, opt));
 
+const asArray = (d) => Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : [];
+const asObject = (d) => d && typeof d === "object" && !Array.isArray(d) ? d : {};
+
+const toNumber = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : 0;
+};
+
+function resolveMenuImage(foto) {
+  if (!foto) return null;
+  if (/^(https?:)?\/\//i.test(foto) || String(foto).startsWith("data:")) {
+    return foto;
+  }
+  return `${STORAGE_BASE}/${String(foto).replace(/^\/+/, "")}`;
+}
+
+// Normalisasi satu menu dari struktur backend: { data: [kategori { menus: [...] } ] }
+export function normalizeMenuItem(menu, kategori) {
+  if (!menu || typeof menu !== "object") {
+    return null;
+  }
+
+  const rawVarian = Array.isArray(menu.varian) ? menu.varian : [];
+  const varian = rawVarian
+    .filter((v) => v && typeof v === "object")
+    .map((v) => ({ ...v, harga: toNumber(v.harga) }));
+  const hargaList = varian.map((v) => v.harga);
+  const fallbackPrice = toNumber(menu.harga ?? menu.price);
+  const price = hargaList.length > 0 ? Math.min(...hargaList) : fallbackPrice;
+  const stock = Math.max(0, Math.round(toNumber(menu.stok ?? menu.stock)));
+  const category = kategori?.nama ?? menu.category ?? "";
+
+  return {
+    id: menu.id,
+    name: menu.nama ?? menu.name ?? "",
+    category,
+    categoryId: kategori?.id ?? menu.kategori_id ?? menu.categoryId ?? null,
+    price: toNumber(price),
+    priceMin: toNumber(price),
+    priceMax: hargaList.length > 0 ? Math.max(...hargaList) : toNumber(price),
+    image: resolveMenuImage(menu.foto ?? menu.image),
+    description: menu.deskripsi ?? menu.description ?? "",
+    stock,
+    satuan: menu.satuan ?? "",
+    isAktif: Boolean(menu.is_aktif ?? menu.isAktif),
+    isFavorit: Boolean(menu.is_favorit ?? menu.isFavorit),
+    varian,
+    icon: menu.icon || "🍽️",
+  };
+}
+
+// Ekstrak array menu datar dari respons { data: [kategori, ...] } (tiap kategori punya .menus).
+export function flattenMenus(responseData) {
+  const kategoriList = Array.isArray(responseData?.data)
+    ? responseData.data
+    : Array.isArray(responseData)
+      ? responseData
+      : [];
+
+  const menus = [];
+  kategoriList.forEach((kategori) => {
+    if (!kategori || typeof kategori !== "object") {
+      return;
+    }
+    const menuList = Array.isArray(kategori.menus) ? kategori.menus : [];
+    menuList.forEach((menu) => {
+      const mapped = normalizeMenuItem(menu, kategori);
+      if (mapped) {
+        menus.push(mapped);
+      }
+    });
+  });
+  return menus;
+}
+
+export function normalizeMenuList(data) {
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.data)
+      ? data.data
+      : [];
+  if (list.some((item) => item && Array.isArray(item.menus))) {
+    return flattenMenus({ data: list });
+  }
+  return list
+    .map((item) => normalizeMenuItem(item, item?.kategori))
+    .filter(Boolean);
+}
+
 export const api = {
-  getStats: () => call("/kasir/stats"),          // {pending, today, cash, qris}
-  getOrders: () => call("/kasir/orders"),        // [{code, name, type, method, total, status, proof}]
-  getMenu: () => call("/menu"),                  // [{id, name, cat, price, icon, stock, image}]
-  getTransactions: () => call("/kasir/transactions"), // [{id, at, total, method, proof}]
+  getStats: () => call("/kasir/stats").then(asObject),          // {pending, today, cash, qris}
+  getOrders: () => call("/kasir/orders").then(asArray),        // [{code, name, type, method, total, status, proof}]
+  getOrder: (code) => call(`/kasir/orders/${encodeURIComponent(code)}`).then((res) => asObject(res?.data ?? res)),
+  getMenu: () => call("/menus").then(flattenMenus),            // [{id, name, category, price, stock, image, icon, ...}]
+  getTransactions: () => call("/kasir/transactions").then(asArray), // [{id, at, total, method, proof}]
+  updateOrder: (code, payload) => call(`/kasir/orders/${encodeURIComponent(code)}`, { method: "PATCH", body: payload }).then((res) => asObject(res?.data ?? res)),
   // status: "lunas" | "ditolak"
-  setStatus: (code, status) => call(`/kasir/orders/${code}/status`, { method: "PATCH", body: { status } }),
+  setStatus: (code, status) => call(`/kasir/orders/${encodeURIComponent(code)}/status`, { method: "PATCH", body: { status } }),
   setStock: (id, stock) => call(`/menu/${id}/stock`, { method: "PATCH", body: { stock } }),
   // Laravel: $request->file('proof'), json_decode($request->items)
   createTransaction: ({ items, method, paid, proof }) => {
@@ -49,7 +141,7 @@ export const api = {
   },
 };
 
-const m = (id, name, cat, price, icon, stock) => ({ id, name, cat, price, icon, stock, image: "" });
+const m = (id, name, cat, price, icon, stock) => ({ id, name, category: cat, price, icon, stock, image: "" });
 export const dummyMenu = [
   m(1, "Nasi Kucing Teri", "Nasi & Lauk", 4000, "🍚", 40),
   m(2, "Nasi Bakar Ayam", "Nasi & Lauk", 8000, "🍙", 25),

@@ -1,42 +1,22 @@
 import api, { STORAGE_BASE_URL } from "./api.js";
 
-export const DEFAULT_MENU_IMAGE =
-  "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700";
+export function resolveMenuImage(foto) {
+  if (!foto) return null;
 
-const CATEGORY_FALLBACK_IMAGES = {
-  "Bakso & Mie":
-    "https://images.unsplash.com/photo-1563245372-f21724e3856d?w=700",
-  "Sate, Sop & Soto":
-    "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=700",
-  "Nasi & Lauk":
-    "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700",
-  Jajanan:
-    "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=700",
-  Minuman:
-    "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=700",
-  "Petis & Asinan":
-    "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=700",
-};
-
-export function getFallbackMenuImage(categoryName) {
-  return CATEGORY_FALLBACK_IMAGES[categoryName] ?? DEFAULT_MENU_IMAGE;
-}
-
-export function resolveMenuImage(foto, categoryName) {
-  if (foto) {
-    if (/^(https?:)?\/\//i.test(foto) || foto.startsWith("data:")) {
-      return foto;
-    }
-
-    return `${STORAGE_BASE_URL}/${String(foto).replace(/^\/+/, "")}`;
+  if (/^(https?:)?\/\//i.test(foto) || foto.startsWith("data:")) {
+    return foto;
   }
 
-  return getFallbackMenuImage(categoryName);
+  return `${STORAGE_BASE_URL}/${String(foto).replace(/^\/+/, "")}`;
 }
 
 function normalizeHarga(value) {
   const harga = Number(value);
-  return Number.isFinite(harga) ? harga : 0;
+  return Number.isFinite(harga) ? Math.max(0, harga) : 0;
+}
+
+function normalizeStock(value) {
+  return Math.round(normalizeHarga(value));
 }
 
 function mapVarian(varian) {
@@ -44,32 +24,37 @@ function mapVarian(varian) {
     return [];
   }
 
-  return varian.map((item) => ({
+  return varian.filter((item) => item && typeof item === "object").map((item) => ({
     id: item.id,
-    label: item.label,
+    label: item.label ?? "",
     harga: normalizeHarga(item.harga),
   }));
 }
 
 function mapMenu(menu, kategori) {
+  if (!menu || typeof menu !== "object") {
+    return null;
+  }
+
   const varian = mapVarian(menu.varian);
   const hargaList = varian.map((item) => item.harga);
-  const price = hargaList.length > 0 ? Math.min(...hargaList) : 0;
+  const fallbackPrice = normalizeHarga(menu.harga ?? menu.price);
+  const price = hargaList.length > 0 ? Math.min(...hargaList) : fallbackPrice;
 
   return {
     id: menu.id,
-    name: menu.nama ?? "",
-    category: kategori.nama ?? "",
-    categoryId: kategori.id,
+    name: menu.nama ?? menu.name ?? "",
+    category: kategori?.nama ?? menu.category ?? "",
+    categoryId: kategori?.id ?? menu.kategori_id ?? null,
     price,
     priceMin: price,
     priceMax: hargaList.length > 0 ? Math.max(...hargaList) : price,
-    image: resolveMenuImage(menu.foto, kategori.nama ?? ""),
-    description: menu.deskripsi ?? "",
-    stok: Number(menu.stok ?? 0),
+    image: resolveMenuImage(menu.foto ?? menu.image),
+    description: menu.deskripsi ?? menu.description ?? "",
+    stock: normalizeStock(menu.stok ?? menu.stock),
     satuan: menu.satuan ?? "",
-    isAktif: Boolean(menu.is_aktif),
-    isFavorit: Boolean(menu.is_favorit),
+    isAktif: Boolean(menu.is_aktif ?? menu.isAktif),
+    isFavorit: Boolean(menu.is_favorit ?? menu.isFavorit),
     varian,
   };
 }
@@ -85,6 +70,10 @@ export function mapMenuCatalogResponse(responseData) {
   const menus = [];
 
   kategoriList.forEach((kategori) => {
+    if (!kategori || typeof kategori !== "object") {
+      return;
+    }
+
     categories.push({
       id: kategori.id,
       name: kategori.nama ?? "",
@@ -94,7 +83,10 @@ export function mapMenuCatalogResponse(responseData) {
     const menuList = Array.isArray(kategori.menus) ? kategori.menus : [];
 
     menuList.forEach((menu) => {
-      menus.push(mapMenu(menu, kategori));
+      const mapped = mapMenu(menu, kategori);
+      if (mapped) {
+        menus.push(mapped);
+      }
     });
   });
 

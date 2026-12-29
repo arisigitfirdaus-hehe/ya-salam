@@ -1514,7 +1514,7 @@
 }
 
 .ys-header-actions {
-  gap: 3px;
+  gap: 10px;
   margin-left: auto;
 }
 
@@ -1522,15 +1522,53 @@
   display: none;
 }
 
-.ys-cart-button {
-  min-height: 38px;
-  width: 42px;
-  padding: 0;
+.ys-header-actions > .ys-icon-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.ys-cart-button {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  flex-shrink: 0;
 }
 
 .ys-cart-button span {
   display: none;
+}
+
+.ys-cart-button > svg {
+  flex-shrink: 0;
+}
+
+.ys-cart-button b {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: #7a1c28;
+  border: 2px solid #7a1c28;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .ys-content {
