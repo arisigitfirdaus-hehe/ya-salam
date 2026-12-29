@@ -1,8 +1,12 @@
 import { getStoredAuth } from "../utils/auth.js";
+import { getMenuImage } from "../utils/menuImage.js";
 
 export const USE_DUMMY = false;
-const BASE = (import.meta.env?.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "");
-const STORAGE_BASE = (import.meta.env?.VITE_STORAGE_URL || "http://localhost:8000/storage").replace(/\/$/, "");
+const API_HOST =
+  typeof window !== "undefined" && window.location?.hostname
+    ? window.location.hostname
+    : "localhost";
+const BASE = (import.meta.env?.VITE_API_URL || `http://${API_HOST}:8000/api`).replace(/\/$/, "");
 
 // Gunakan pembaca sesi Login: yasalam_staff_auth di localStorage/sessionStorage.
 function getToken() {
@@ -39,15 +43,7 @@ const toNumber = (value) => {
   return Number.isFinite(number) ? number : 0;
 };
 
-function resolveMenuImage(foto) {
-  if (!foto) return null;
-  if (/^(https?:)?\/\//i.test(foto) || String(foto).startsWith("data:")) {
-    return foto;
-  }
-  return `${STORAGE_BASE}/${String(foto).replace(/^\/+/, "")}`;
-}
-
-// Normalisasi satu menu dari struktur backend: { data: [kategori { menus: [...] } ] }
+// Normalisasi satu menu dari struktur backend: { data: [kategori { menus: [...] }] }
 export function normalizeMenuItem(menu, kategori) {
   if (!menu || typeof menu !== "object") {
     return null;
@@ -62,16 +58,17 @@ export function normalizeMenuItem(menu, kategori) {
   const price = hargaList.length > 0 ? Math.min(...hargaList) : fallbackPrice;
   const stock = Math.max(0, Math.round(toNumber(menu.stok ?? menu.stock)));
   const category = kategori?.nama ?? menu.category ?? "";
+  const name = menu.nama ?? menu.name ?? "";
 
   return {
     id: menu.id,
-    name: menu.nama ?? menu.name ?? "",
+    name,
     category,
     categoryId: kategori?.id ?? menu.kategori_id ?? menu.categoryId ?? null,
     price: toNumber(price),
     priceMin: toNumber(price),
     priceMax: hargaList.length > 0 ? Math.max(...hargaList) : toNumber(price),
-    image: resolveMenuImage(menu.foto ?? menu.image),
+    image: getMenuImage(category, name),
     description: menu.deskripsi ?? menu.description ?? "",
     stock,
     satuan: menu.satuan ?? "",

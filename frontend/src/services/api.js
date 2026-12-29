@@ -1,8 +1,13 @@
 import axios from "axios";
 import { getStoredAuth } from "../utils/auth";
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
-export const STORAGE_BASE_URL = import.meta.env.VITE_STORAGE_URL || "http://localhost:8000/storage";
+const API_HOST =
+  typeof window !== "undefined" && window.location?.hostname
+    ? window.location.hostname
+    : "localhost";
+
+export const API_BASE_URL = import.meta.env.VITE_API_URL || `http://${API_HOST}:8000/api`;
+export const STORAGE_BASE_URL = import.meta.env.VITE_STORAGE_URL || `http://${API_HOST}:8000/storage`;
 
 const api = axios.create({
   baseURL: API_BASE_URL,

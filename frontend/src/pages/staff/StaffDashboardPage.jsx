@@ -505,6 +505,13 @@ const NUMPAD_KEYS = [
   ["C", "C", "clear"], ["0", "0"], [".", "."], ["=", "=", "equal"],
 ];
 
+const MANUAL_PAD_KEYS = [
+  ["7", "7"], ["8", "8"], ["9", "9"], ["backspace", "⌫", "op"],
+  ["4", "4"], ["5", "5"], ["6", "6"], ["+10k", "+10k", "op"],
+  ["1", "1"], ["2", "2"], ["3", "3"], ["+20k", "+20k", "op"],
+  ["C", "C", "clear"], ["0", "0"], [".", "."], ["exact", "Uang Pas", "exact"],
+];
+
 function Manual({ menu, setMenu, addTrx, onRefresh }) {
   const [cat, setCat] = useState("Semua");
   const [find, setFind] = useState("");
@@ -577,6 +584,10 @@ function Manual({ menu, setMenu, addTrx, onRefresh }) {
   };
   const press = (k) => {
     if (k === "C") return setExpr("");
+    if (k === "backspace") return setExpr((e) => e.slice(0, -1));
+    if (k === "exact") return setExpr(String(total));
+    if (k === "+10k") return setExpr(String(paid + 10000));
+    if (k === "+20k") return setExpr(String(paid + 20000));
     if (k === "=") return setExpr(String(paid));
     setExpr((e) => {
       if ("+-x".includes(k)) return e ? e.replace(/[+\-x.]$/, "") + k : "";
@@ -622,22 +633,28 @@ function Manual({ menu, setMenu, addTrx, onRefresh }) {
         ? `Kurang ${rp(total - paid)}`
         : method === "QRIS" && !proof
           ? "Ambil Foto Bukti QRIS"
-          : `Simpan & Cetak Struk · ${rp(total)}`;
+          : `BAYAR & CETAK STRUK • ${rp(total)}`;
 
   return (
     <div className={"ks-pos" + (cartOpen ? " cart-open" : "")}>
       <section className="ks-card ks-catalog">
-        <div className="ks-catalog-head">
-          <div>
-            <h2>Katalog Menu Walk-in</h2>
-            <small>{filteredMenu.length} menu tersedia · klik card untuk menambah ke keranjang</small>
-          </div>
+        <div className="ks-cat-pills" role="group" aria-label="Filter kategori menu">
+          {categories.map((c) => {
+            const count = c === "Semua"
+              ? safeMenu.length
+              : safeMenu.filter((m) => m && m.category === c).length;
+            return (
+              <button type="button" key={c} className={cat === c ? "on" : ""} onClick={() => setCat(c)}>
+                {c === "Semua" ? "Semua Menu" : c}<span className="ks-filter-count">({count})</span>
+              </button>
+            );
+          })}
         </div>
         <div className="ks-search-box">
-          <Search size={16} aria-hidden="true" />
+          <Search size={15} aria-hidden="true" />
           <input
             className="ks-input"
-            placeholder="Cari menu, mis. bakso, teh, nasi…"
+            placeholder="Cari menu, misal: bakso, soto, es teh..."
             value={find}
             onChange={(e) => setFind(e.target.value)}
             onKeyDown={(e) => {
@@ -654,18 +671,6 @@ function Manual({ menu, setMenu, addTrx, onRefresh }) {
             </button>
           )}
         </div>
-        <div className="ks-pills ks-cat-pills">
-          {categories.map((c) => {
-            const count = c === "Semua"
-              ? safeMenu.length
-              : safeMenu.filter((m) => m && m.category === c).length;
-            return (
-              <button type="button" key={c} className={cat === c ? "on" : ""} onClick={() => setCat(c)}>
-                {c}<span className="ks-filter-count">{count}</span>
-              </button>
-            );
-          })}
-        </div>
         <div className="ks-menu">
           {filteredMenu.map((m) => {
             const stock = Math.max(0, toNumber(m.stock));
@@ -673,32 +678,53 @@ function Manual({ menu, setMenu, addTrx, onRefresh }) {
             const isFull = stock > 0 && inCart >= stock;
             const disabled = stock <= 0 || isFull;
             return (
-              <button
-                type="button"
+              <div
                 key={m.id}
-                className={"ks-prod" + (inCart > 0 ? " in-cart" : "")}
-                disabled={disabled}
-                onClick={() => change(m, 1)}
-                aria-label={`Tambah ${m.name} ke keranjang`}
+                className={
+                  "ks-prod"
+                  + (inCart > 0 ? " in-cart" : "")
+                  + (stock <= 0 ? " is-out" : "")
+                }
               >
-                <figure className="ks-menu-figure">
-                  {m.image ? <img src={m.image} alt={m.name} /> : <div className="ks-menu-icon-fallback">{m.icon}</div>}
-                  {inCart > 0 && <span className="ks-prod-badge">{inCart} di keranjang</span>}
-                  {stock <= 0 && <span className="ks-prod-empty">Habis</span>}
-                </figure>
-                <b className="ks-prod-name">{m.name}</b>
-                <div className="ks-prod-meta">
-                  <span className="ks-prod-price">{rp(m.price)}</span>
-                  <small>Stok {stock}</small>
+                <button
+                  type="button"
+                  className="ks-prod-main"
+                  disabled={disabled}
+                  onClick={() => change(m, 1)}
+                  aria-label={`Tambah ${m.name} ke keranjang`}
+                >
+                  <span className="ks-prod-thumb">
+                    {m.image
+                      ? <img src={m.image} alt={m.name} />
+                      : <span className="ks-menu-icon-fallback">{m.icon}</span>}
+                    {stock <= 0 && <span className="ks-prod-empty">Habis</span>}
+                  </span>
+                  <span className="ks-prod-info">
+                    <b className="ks-prod-name">{m.name}</b>
+                    <span className="ks-prod-price">{rp(m.price)}</span>
+                  </span>
+                </button>
+                <div className="ks-prod-foot">
+                  <span className={"ks-prod-stock" + (stock <= 0 ? " empty" : "")}>
+                    {stock <= 0 ? "Habis" : `Sisa ${stock}`}
+                  </span>
+                  {inCart > 0 ? (
+                    <div className="ks-prod-step">
+                      <button type="button" className="ks-mini-btn" aria-label={`Kurangi ${m.name}`} onClick={() => change(m, -1)}>
+                        <Minus size={12} aria-hidden="true" />
+                      </button>
+                      <span className="ks-prod-qty">{inCart}</span>
+                      <button type="button" className="ks-mini-btn" aria-label={`Tambah ${m.name}`} disabled={isFull || stock <= 0} onClick={() => change(m, 1)}>
+                        <Plus size={12} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" className="ks-prod-plus" aria-label={`Tambah ${m.name} ke keranjang`} disabled={disabled} onClick={() => change(m, 1)}>
+                      <Plus size={14} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
-                <span className="ks-prod-add">
-                  {stock <= 0
-                    ? "Stok habis"
-                    : isFull
-                      ? "Stok di keranjang penuh"
-                      : <><Plus size={15} aria-hidden="true" /> Tambah</>}
-                </span>
-              </button>
+              </div>
             );
           })}
           {!filteredMenu.length && (
@@ -748,36 +774,26 @@ function Manual({ menu, setMenu, addTrx, onRefresh }) {
             const atMax = stockLimit <= 0 || toNumber(c?.qty) >= stockLimit;
             return (
               <div className="ks-cart-row" key={c?.id || `${c?.name || "item"}-${index}`}>
-                <div className="ks-cart-thumb">
-                  {menuItem?.image
-                    ? <img src={menuItem.image} alt={c?.name} />
-                    : <div className="ks-menu-icon-fallback">{menuItem?.icon || "🍽️"}</div>}
-                </div>
-                <div className="ks-cart-info">
-                  <div className="ks-cart-name-row">
-                    <div className="ks-cart-title">
-                      <span className="ks-cart-name">{c?.name}</span>
-                      <small className="ks-cart-unit">{rp(c?.price)} × {c?.qty}</small>
-                    </div>
-                    <span className="ks-cart-subtotal">{rp(toNumber(c?.price) * toNumber(c?.qty))}</span>
+                <div className="ks-cart-line">
+                  <div className="ks-cart-info">
+                    <b className="ks-cart-name">{c?.qty}x {c?.name}</b>
+                    <span className="ks-cart-sub">— {rp(toNumber(c?.price) * toNumber(c?.qty))}</span>
                   </div>
-                  <div className="ks-cart-note-row">
-                    <div className="ks-qty-control">
-                      <button type="button" className="ks-step" aria-label={`Kurangi ${c?.name}`} onClick={() => change(c, -1)}><Minus size={14} /></button>
-                      <span className="ks-cart-qty">{c?.qty}</span>
-                      <button type="button" className="ks-step" aria-label={`Tambah ${c?.name}`} disabled={atMax} onClick={() => change(c, 1)}><Plus size={14} /></button>
-                    </div>
-                    <input
-                      className="ks-cart-note"
-                      type="text"
-                      placeholder="Catatan (mis. tidak pedas)"
-                      value={c?.note || ""}
-                      onChange={(e) => setCart(safeCart.map((x) => x && x.id === c.id ? { ...x, note: e.target.value } : x))}
-                      aria-label={`Catatan untuk ${c?.name}`}
-                    />
-                    <button type="button" className="ks-cart-remove" aria-label={`Hapus ${c?.name}`} onClick={() => removeItem(c.id)}><Trash2 size={15} /></button>
+                  <div className="ks-qty-control">
+                    <button type="button" className="ks-step" aria-label={`Kurangi ${c?.name}`} onClick={() => change(c, -1)}><Minus size={12} /></button>
+                    <span className="ks-cart-qty">{c?.qty}</span>
+                    <button type="button" className="ks-step" aria-label={`Tambah ${c?.name}`} disabled={atMax} onClick={() => change(c, 1)}><Plus size={12} /></button>
                   </div>
+                  <button type="button" className="ks-cart-remove" aria-label={`Hapus ${c?.name}`} onClick={() => removeItem(c.id)}><Trash2 size={13} /></button>
                 </div>
+                <input
+                  className="ks-cart-note"
+                  type="text"
+                  placeholder="Catatan (mis. tidak pedas)"
+                  value={c?.note || ""}
+                  onChange={(e) => setCart(safeCart.map((x) => x && x.id === c.id ? { ...x, note: e.target.value } : x))}
+                  aria-label={`Catatan untuk ${c?.name}`}
+                />
               </div>
             );
           })}
@@ -806,14 +822,13 @@ function Manual({ menu, setMenu, addTrx, onRefresh }) {
 
           {method === "Tunai" ? (
             <>
-              <div className="ks-screen">
-                <div className="ks-screen-head">
-                  <span>Nominal Diterima</span>
-                  <small>{expr ? `Input: ${expr}` : "Isi lewat nominal cepat atau keypad"}</small>
+              <div className="ks-cash-boxes">
+                <div className="ks-cash-box">
+                  <span>Uang Diterima</span>
+                  <b>{rp(paid)}</b>
+                  <small>{expr ? `Input: ${expr}` : "Isi nominal cepat / keypad"}</small>
                 </div>
-                <div className="ks-screen-amount">{rp(paid)}</div>
-                <div className="ks-screen-row"><span>Total Tagihan</span><b>{rp(total)}</b></div>
-                <div className={"ks-screen-change " + (paid < total ? "kurang" : "cukup")}>
+                <div className={"ks-cash-box ks-change-box " + (paid < total ? "kurang" : "cukup")}>
                   <span>{paid < total ? "Kurang" : "Kembalian"}</span>
                   <b>{rp(Math.abs(paid - total))}</b>
                 </div>
@@ -824,13 +839,13 @@ function Manual({ menu, setMenu, addTrx, onRefresh }) {
                   <button type="button" key={n} onClick={() => setExpr(String(paid + n * 1000))}>+{n}rb</button>
                 ))}
               </div>
-              <div className="ks-pad">
-                {NUMPAD_KEYS.map(([k, label, kind]) => (
+              <div className="ks-pad ks-pos-pad">
+                {MANUAL_PAD_KEYS.map(([k, label, kind]) => (
                   <button
                     type="button"
                     key={k}
                     className={kind ? `ks-key-${kind}` : ""}
-                    aria-label={k === "x" ? "kali" : k}
+                    aria-label={k === "backspace" ? "Hapus angka terakhir" : k === "exact" ? "Uang pas" : k}
                     onClick={() => press(k)}
                   >
                     {label}

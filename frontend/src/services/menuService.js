@@ -1,4 +1,5 @@
 import api, { STORAGE_BASE_URL } from "./api.js";
+import { getMenuImage } from "../utils/menuImage.js";
 
 export function resolveMenuImage(foto) {
   if (!foto) return null;
@@ -40,16 +41,18 @@ function mapMenu(menu, kategori) {
   const hargaList = varian.map((item) => item.harga);
   const fallbackPrice = normalizeHarga(menu.harga ?? menu.price);
   const price = hargaList.length > 0 ? Math.min(...hargaList) : fallbackPrice;
+  const name = menu.nama ?? menu.name ?? "";
+  const category = kategori?.nama ?? menu.category ?? "";
 
   return {
     id: menu.id,
-    name: menu.nama ?? menu.name ?? "",
-    category: kategori?.nama ?? menu.category ?? "",
+    name,
+    category,
     categoryId: kategori?.id ?? menu.kategori_id ?? null,
     price,
     priceMin: price,
     priceMax: hargaList.length > 0 ? Math.max(...hargaList) : price,
-    image: resolveMenuImage(menu.foto ?? menu.image),
+    image: getMenuImage(category, name),
     description: menu.deskripsi ?? menu.description ?? "",
     stock: normalizeStock(menu.stok ?? menu.stock),
     satuan: menu.satuan ?? "",
