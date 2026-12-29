@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Search, ShoppingBag, Heart, Bell, Menu, SlidersHorizontal,
   Clock, MapPin, Plus, Soup, Coffee, Sandwich, Flame,
-  Sparkles, Utensils, X, Home, ClipboardList, UserRound,
+  Sparkles, Utensils, X, Home, ClipboardList,
   ArrowRight
 } from "lucide-react";
 import { getMenuCatalog } from "../../services/menuService";
@@ -33,6 +33,7 @@ export default function HomePage({
   cartCount = 0,
   onAddToCart,
   onOpenCart,
+  onOpenHistory,
   onOpenProduct
 }) {
   const [menus, setMenus] = useState([]);
@@ -82,7 +83,11 @@ export default function HomePage({
       const matchSearch =
         item.name.toLowerCase().includes(search.toLowerCase());
       const matchTab =
-        activeTab !== "Favorit" || item.isFavorit;
+        activeTab === "Favorit"
+          ? item.isFavorit
+          : activeTab === "Rekomendasi"
+            ? Number(item.stock) > 0
+            : true;
       return matchCategory && matchSearch && matchTab;
     });
   }, [menus, category, search, activeTab]);
@@ -122,9 +127,12 @@ export default function HomePage({
             <button className="ys-icon-button" aria-label="Notifikasi">
               <Bell />
             </button>
-            <button className="ys-cart-button" onClick={onOpenCart}>
+            <button
+              className="ys-cart-button"
+              onClick={onOpenCart}
+              aria-label={cartCount > 0 ? `Keranjang, ${cartCount} item` : "Keranjang"}
+            >
               <ShoppingBag size={18} />
-              <span>Keranjang</span>
               {cartCount > 0 && <b>{cartCount}</b>}
             </button>
           </div>
@@ -291,44 +299,99 @@ export default function HomePage({
             </div>
           ) : filteredMenus.length > 0 ? (
             <div className="ys-product-grid">
-              {filteredMenus.map(item => (
-                <article className="ys-product-card" key={item.id}>
-                  <div
-                    className="ys-product-image"
-                    onClick={() => onOpenProduct?.(item)}
+              {filteredMenus.map(item => {
+                const isOutOfStock =
+                  item.available === false ||
+                  (item.stock !== null &&
+                    item.stock !== undefined &&
+                    Number(item.stock) <= 0);
+
+                return (
+                  <article
+                    className={`ys-product-card${isOutOfStock ? " is-unavailable" : ""}`}
+                    key={item.id}
                   >
-                    <img src={item.image} alt={item.name} loading="lazy" />
-                    {item.isFavorit && <span className="ys-product-tag">Favorit</span>}
-                    <span
-                      className={`ys-favorite ys-favorite-static${item.isFavorit ? " liked" : ""}`}
-                      onClick={event => event.stopPropagation()}
-                      title={item.isFavorit ? "Menu favorit pilihan toko" : "Bukan menu favorit"}
-                      aria-label={item.isFavorit ? "Menu favorit" : "Bukan menu favorit"}
-                      role="img"
+                    <div
+                      className="ys-product-image"
+                      onClick={() => onOpenProduct?.(item)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={event => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          onOpenProduct?.(item);
+                        }
+                      }}
                     >
-                      <Heart
-                        size={17}
-                        fill={item.isFavorit ? "currentColor" : "none"}
-                      />
-                    </span>
-                  </div>
-                  <div className="ys-product-info">
-                    <span>{item.category}</span>
-                    <h3>{item.name}</h3>
-                    <p>{item.description}</p>
-                    <div className="ys-product-bottom">
-                      <strong>{money(item.price)}</strong>
-                      <button
-                        type="button"
-                        onClick={() => onAddToCart?.(item)}
-                        disabled={!isStoreOpen}
-                        title={isStoreOpen ? `Tambah ${item.name}` : "Toko sedang tutup"}
-                        aria-label={isStoreOpen ? `Tambah ${item.name}` : "Toko sedang tutup"}
-                      ><Plus size={19} /></button>
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} loading="lazy" />
+                      ) : (
+                        <div className="ys-placeholder">-</div>
+                      )}
+
+                      {isOutOfStock && (
+                        <span className="ys-stock-badge">STOK HABIS</span>
+                      )}
+
+                      {item.isFavorit && (
+                        <span className="ys-product-tag">Favorit</span>
+                      )}
+
+                      <span
+                        className={`ys-favorite ys-favorite-static${item.isFavorit ? " liked" : ""}`}
+                        onClick={event => event.stopPropagation()}
+                        title={item.isFavorit ? "Menu favorit pilihan toko" : "Bukan menu favorit"}
+                        aria-label={item.isFavorit ? "Menu favorit" : "Bukan menu favorit"}
+                        role="img"
+                      >
+                        <Heart
+                          size={17}
+                          fill={item.isFavorit ? "currentColor" : "none"}
+                        />
+                      </span>
                     </div>
-                  </div>
-                </article>
-              ))}
+
+                    <div
+                      className="ys-product-info"
+                      onClick={() => onOpenProduct?.(item)}
+                    >
+                      <span>{item.category}</span>
+                      <h3>{item.name}</h3>
+                      <p>{item.description}</p>
+
+                      <div className="ys-product-bottom">
+                        <strong>{money(item.price)}</strong>
+                        <button
+                          type="button"
+                          onClick={event => {
+                            event.stopPropagation();
+                            if (isStoreOpen && !isOutOfStock) {
+                              onAddToCart?.(item);
+                            }
+                          }}
+                          disabled={!isStoreOpen || isOutOfStock}
+                          title={
+                            !isStoreOpen
+                              ? "Toko sedang tutup"
+                              : isOutOfStock
+                                ? "Stok menu habis"
+                                : `Tambah ${item.name}`
+                          }
+                          aria-label={
+                            !isStoreOpen
+                              ? "Toko sedang tutup"
+                              : isOutOfStock
+                                ? `${item.name} stok habis`
+                                : `Tambah ${item.name}`
+                          }
+                        >
+                          <Plus size={19} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div className="ys-empty-menu">
@@ -356,10 +419,14 @@ export default function HomePage({
           </span>
           <span>Keranjang</span>
         </button>
-        <button onClick={onOpenCart}><ClipboardList size={20} /><span>Pesanan</span></button>
-        <button onClick={() => setActiveTab("Favorit")}><UserRound size={20} /><span>Profil</span></button>
+        <button onClick={onOpenHistory}><ClipboardList size={20} /><span>Pesanan</span></button>
       </nav>
     </div>
   );
 }
+
+
+
+
+
 

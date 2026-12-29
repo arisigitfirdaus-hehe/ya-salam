@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kategori;
+use App\Models\Menu;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
@@ -35,6 +36,23 @@ class MenuController extends Controller
 
         return response()->json([
             'data' => $kategoris,
+        ]);
+    }
+
+    public function setStock(Request $request, Menu $menu): JsonResponse
+    {
+        $validated = $request->validate([
+            'stock' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $menu->update(['stok' => (int) $validated['stock']]);
+
+        return response()->json([
+            'message' => 'Stok menu berhasil diperbarui.',
+            'data' => [
+                'id' => $menu->id,
+                'stock' => (int) $menu->stok,
+            ],
         ]);
     }
 }

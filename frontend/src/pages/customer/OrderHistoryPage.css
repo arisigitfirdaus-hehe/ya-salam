@@ -1,0 +1,491 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+.history-page {
+  min-height: 100vh;
+  padding: 28px 18px 45px;
+  background: #f7f5f2;
+  color: #302824;
+  font-family: "Nunito", sans-serif;
+}
+
+.history-shell {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #eee8e3;
+  border-radius: 19px;
+  box-shadow: 0 12px 40px rgba(67, 43, 35, .07);
+}
+
+.history-header {
+  min-height: 82px;
+  padding: 16px 22px;
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  border-bottom: 1px solid #f1ece8;
+}
+
+.history-back {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f8f1ed;
+  color: #762f3b;
+  cursor: pointer;
+}
+
+.history-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.history-brand strong {
+  color: #762f3b;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  letter-spacing: -.8px;
+}
+
+.history-brand span {
+  color: #8b766c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .7px;
+}
+
+.history-content {
+  padding: 29px 34px 30px;
+}
+
+.history-eyebrow {
+  color: #a4776d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+}
+
+.history-heading {
+  margin-bottom: 20px;
+}
+
+.history-heading h1 {
+  margin: 5px 0 3px;
+  color: #762f3b;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.history-heading p {
+  margin: 0;
+  color: #8b7a72;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.history-summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 86px;
+  padding: 16px 18px;
+  margin-bottom: 25px;
+  overflow: hidden;
+  border: 1px solid #f2e2df;
+  border-radius: 12px;
+  background: #fbefed;
+}
+
+.history-summary-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #fff;
+  color: #8f2035;
+}
+
+.history-summary-text {
+  position: relative;
+  z-index: 1;
+}
+
+.history-summary-text span {
+  display: block;
+  color: #96766f;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.history-summary-text strong {
+  display: block;
+  margin-top: 2px;
+  color: #762f3b;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.history-summary-text small {
+  color: #927c73;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.history-summary-decoration {
+  position: absolute;
+  right: 16px;
+  bottom: 9px;
+  color: rgba(143, 32, 53, .10);
+}
+
+.history-list-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.history-list-heading h2 {
+  margin: 0;
+  color: #44352f;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.history-list-heading p {
+  margin: 3px 0 0;
+  color: #9a8981;
+  font-size: 10px;
+}
+
+.history-count {
+  color: #8f2035;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.history-search {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+  border: 1px solid #eee7e2;
+  border-radius: 9px;
+  color: #a18d83;
+  background: #fff;
+}
+
+.history-search:focus-within {
+  border-color: #c69a96;
+  box-shadow: 0 0 0 3px rgba(143, 32, 53, .06);
+}
+
+.history-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #493832;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.history-search input::placeholder {
+  color: #b0a39c;
+}
+
+.history-filters {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.history-filters button {
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid #eee5e0;
+  border-radius: 30px;
+  background: #fff;
+  color: #8b7a72;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.history-filters button.active {
+  border-color: #8f2035;
+  background: #8f2035;
+  color: #fff;
+}
+
+.history-order-list {
+  display: grid;
+  gap: 11px;
+}
+
+.history-order-card {
+  padding: 15px;
+  border: 1px solid #eee8e3;
+  border-radius: 11px;
+  background: #fff;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.history-order-card:hover {
+  border-color: #e1c9c4;
+  box-shadow: 0 5px 16px rgba(67, 43, 35, .05);
+}
+
+.history-order-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.history-order-code span {
+  display: block;
+  color: #a18c82;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .9px;
+}
+
+.history-order-code strong {
+  display: block;
+  margin-top: 3px;
+  color: #762f3b;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.history-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.history-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.history-status.success {
+  color: #39834b;
+  background: #edf7ef;
+}
+
+.history-status.ready {
+  color: #397c76;
+  background: #edf7f5;
+}
+
+.history-status.process {
+  color: #a87532;
+  background: #fff5e8;
+}
+
+.history-status.pending {
+  color: #a87532;
+  background: #fff5e8;
+}
+
+.history-status.danger {
+  color: #a33c3c;
+  background: #fff0ef;
+}
+
+.history-order-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  padding: 12px 0;
+  margin-top: 11px;
+  border-top: 1px solid #f3efec;
+  border-bottom: 1px solid #f3efec;
+}
+
+.history-order-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8e7d74;
+  font-size: 10px;
+}
+
+.history-order-meta svg {
+  color: #a4776d;
+}
+
+.history-order-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 11px;
+}
+
+.history-order-bottom > div span {
+  display: block;
+  color: #9a8981;
+  font-size: 9px;
+}
+
+.history-order-bottom > div strong {
+  display: block;
+  margin-top: 2px;
+  color: #44352f;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.history-detail-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  border: 1px solid #eadbd6;
+  border-radius: 7px;
+  background: #fff;
+  color: #762f3b;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.history-track-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 0 0;
+  margin-top: 10px;
+  border: 0;
+  border-top: 1px dashed #eee5e0;
+  background: transparent;
+  color: #8f2035;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.history-empty {
+  padding: 35px 20px;
+  border: 1px dashed #e8dcd5;
+  border-radius: 12px;
+  background: #fdfbf9;
+  text-align: center;
+}
+
+.history-empty-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #f7ece9;
+  color: #8f2035;
+}
+
+.history-empty h3 {
+  margin: 0 0 5px;
+  color: #493832;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.history-empty p {
+  max-width: 260px;
+  margin: 0 auto;
+  color: #97867e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.history-empty button {
+  margin-top: 13px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: #8f2035;
+  color: #fff;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.history-footer {
+  margin: 22px 0 0;
+  color: #a08e85;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .history-page {
+    padding: 0;
+    background: #fff;
+  }
+
+  .history-shell {
+    min-height: 100vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .history-header {
+    min-height: 72px;
+    padding: 13px 18px;
+  }
+
+  .history-content {
+    padding: 25px 19px 28px;
+  }
+}
+
+@media (max-width: 370px) {
+  .history-content {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .history-order-card {
+    padding: 12px;
+  }
+
+  .history-status {
+    font-size: 8px;
+    padding: 5px 6px;
+  }
+
+  .history-order-code strong {
+    font-size: 14px;
+  }
+}

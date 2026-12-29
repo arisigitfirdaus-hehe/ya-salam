@@ -1,23 +1,34 @@
 <?php
 
-use App\Http\Controllers\Api\AdminMenuController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KasirController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\OrderController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/menus', [MenuController::class, 'index']);
-
-Route::get('/orders', [OrderController::class, 'index']);
+Route::get('/menu', [MenuController::class, 'index']);
 Route::post('/orders', [OrderController::class, 'store']);
 Route::get('/orders/{kode}', [OrderController::class, 'show']);
-Route::patch('/orders/{kode}/bayar', [OrderController::class, 'updateBayar']);
-Route::patch('/orders/{kode}/status', [OrderController::class, 'updateStatus']);
+Route::post('/orders/{kode}/pay', [OrderController::class, 'pay']);
 
-Route::post('/admin/menus', [AdminMenuController::class, 'store']);
-Route::put('/admin/menus/{id}', [AdminMenuController::class, 'update']);
-Route::delete('/admin/menus/{id}', [AdminMenuController::class, 'destroy']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout']);
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::middleware('staff.token:kasir,dapur,admin')->group(function () {
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::patch('/orders/{order}/verify', [OrderController::class, 'verify']);
+
+    // === Endpoint khusus halaman Dashboard Kasir ===
+    Route::get('/kasir/stats', [KasirController::class, 'stats']);
+    Route::get('/kasir/orders', [KasirController::class, 'orders']);
+    Route::get('/kasir/orders/{kode}', [KasirController::class, 'show']);
+    Route::patch('/kasir/orders/{kode}', [KasirController::class, 'update']);
+    Route::get('/kasir/transactions', [KasirController::class, 'transactions']);
+    Route::patch('/kasir/orders/{kode}/status', [KasirController::class, 'setStatus']);
+
+    Route::patch('/menu/{menu}/stock', [MenuController::class, 'setStock']);
+
+    Route::post('/kasir/transactions', [TransactionController::class, 'store']);
+});

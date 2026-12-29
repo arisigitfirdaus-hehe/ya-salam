@@ -1,0 +1,166 @@
+﻿.ys-payment-expired {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #fffcf8;
+  color: #302824;
+  font-family: "Nunito", sans-serif;
+}
+
+.ys-expired-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 46px 42px 34px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #eee5dc;
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(73, 43, 32, .07);
+}
+
+.ys-expired-icon {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a66b35;
+  background: #fff4e8;
+  border-radius: 50%;
+}
+
+.ys-expired-label {
+  display: inline-block;
+  padding: 7px 14px;
+  color: #99602f;
+  background: #fff4e8;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.ys-expired-card h1 {
+  margin: 18px 0 12px;
+  color: #762f3b;
+  font-size: 25px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.ys-expired-description {
+  max-width: 390px;
+  margin: 0 auto;
+  color: #826d63;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.ys-expired-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 27px 0;
+  padding: 16px;
+  text-align: left;
+  color: #a66b35;
+  background: #fbf6f1;
+  border: 1px solid #eee5dc;
+  border-radius: 13px;
+}
+
+.ys-expired-info svg {
+  flex-shrink: 0;
+}
+
+.ys-expired-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ys-expired-info strong {
+  color: #49382f;
+  font-size: 12px;
+}
+
+.ys-expired-info span {
+  color: #826d63;
+  font-size: 12px;
+}
+
+.ys-expired-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ys-expired-actions button {
+  width: 100%;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.ys-expired-primary {
+  color: #fff;
+  background: #8f2035;
+  border: 1px solid #8f2035;
+}
+
+.ys-expired-primary:hover {
+  background: #762f3b;
+}
+
+.ys-expired-secondary {
+  color: #762f3b;
+  background: #fff;
+  border: 1px solid #e7d8ce;
+}
+
+.ys-expired-secondary:hover {
+  background: #fbf6f1;
+}
+
+.ys-expired-footer {
+  margin-top: 27px;
+  padding-top: 20px;
+  border-top: 1px solid #f0e9e2;
+}
+
+.ys-expired-footer span {
+  color: #762f3b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ys-expired-footer p {
+  margin: 5px 0 0;
+  color: #99877d;
+  font-size: 11px;
+}
+
+@media (max-width: 520px) {
+  .ys-expired-card {
+    padding: 35px 22px 27px;
+  }
+
+  .ys-expired-card h1 {
+    font-size: 22px;
+  }
+
+  .ys-expired-description {
+    font-size: 13px;
+  }
+}

@@ -23,5 +23,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(YaSalamMenuSeeder::class);
+        $this->call(StaffUserSeeder::class);
+        $this->call(OrderSeeder::class);
     }
 }

@@ -1434,6 +1434,537 @@
   }
 }
 
+/* Product unavailable state */
+.ys-product-card.is-unavailable {
+  background: #f7f6f5;
+  border-color: #e5e1de;
+}
+
+.ys-product-card.is-unavailable .ys-product-image img {
+  filter: grayscale(100%);
+  opacity: .62;
+}
+
+.ys-product-image {
+  position: relative;
+}
+
+.ys-product-stock-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 7px 12px;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 20px;
+  background: #e8e5e2;
+  color: #625b57;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .7px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.ys-product-card.is-unavailable .ys-product-bottom button:disabled {
+  background: #d5d1ce !important;
+  color: #77716d !important;
+  border-color: #d5d1ce !important;
+  cursor: not-allowed;
+  opacity: 1;
+  box-shadow: none;
+}
+
+.ys-product-card.is-unavailable .ys-product-bottom button:disabled:hover {
+  transform: none;
+}
+/* ==========================================
+   YA SALAM - MOBILE FIRST APP LAYOUT
+   Responsive refinement
+========================================== */
+
+/* HOME: mobile app shell */
+.ys-home {
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 82px;
+}
+
+.ys-header {
+  width: 100%;
+}
+
+.ys-header-inner {
+  width: calc(100% - 28px);
+  max-width: 720px;
+  height: 62px;
+  gap: 10px;
+}
+
+.ys-mobile-menu {
+  display: grid;
+  flex-shrink: 0;
+  width: 36px;
+  height: 38px;
+}
+
+.ys-navigation {
+  display: none;
+}
+
+.ys-header-actions {
+  gap: 10px;
+  margin-left: auto;
+}
+
+.ys-header-actions > .ys-icon-button:first-child {
+  display: none;
+}
+
+.ys-header-actions > .ys-icon-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ys-cart-button {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.ys-cart-button span {
+  display: none;
+}
+
+.ys-cart-button > svg {
+  flex-shrink: 0;
+}
+
+.ys-cart-button b {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: #7a1c28;
+  border: 2px solid #7a1c28;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.ys-content {
+  width: calc(100% - 28px);
+  max-width: 720px;
+}
+
+.ys-welcome {
+  grid-template-columns: 1fr;
+  gap: 15px;
+  padding-top: 20px;
+}
+
+.ys-welcome h1 {
+  font-size: clamp(27px, 5vw, 35px);
+}
+
+.ys-welcome-copy p {
+  max-width: 100%;
+}
+
+.ys-welcome-image {
+  width: 100%;
+  height: clamp(155px, 30vw, 220px);
+}
+
+.ys-product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ys-product-image {
+  height: clamp(120px, 25vw, 185px);
+}
+
+.ys-footer {
+  display: none;
+}
+
+.ys-bottom-nav {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  right: auto;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(100%, 760px);
+  height: calc(67px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+  background: rgba(255,253,251,.97);
+  border-top: 1px solid #f0e4df;
+  box-shadow: 0 -5px 22px #54232d12;
+  backdrop-filter: blur(15px);
+}
+
+/* CART: mobile app shell */
+.ys-cart-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 35px;
+}
+
+.ys-cart-header {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto 24px;
+}
+
+.ys-cart-main {
+  width: 100%;
+  max-width: 100%;
+}
+
+.ys-cart-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.ys-cart-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ys-cart-summary {
+  width: 100%;
+}
+
+.ys-cart-help {
+  margin-top: 0;
+}
+
+/* CHECKOUT: mobile app shell */
+.ys-checkout-page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px 35px;
+}
+
+.ys-checkout-header {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto 22px;
+}
+
+.ys-checkout-main {
+  width: 100%;
+  max-width: 100%;
+}
+
+.ys-checkout-title {
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.ys-checkout-title h1 {
+  font-size: clamp(27px, 5vw, 32px);
+}
+
+.ys-checkout-order-types,
+.ys-checkout-payments {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.ys-checkout-order-types button,
+.ys-checkout-payments button {
+  width: 100%;
+  min-height: 62px;
+}
+
+.ys-checkout-submit {
+  min-height: 54px;
+  font-size: 16px;
+}
+
+/* SMALL PHONE */
+@media (max-width: 380px) {
+  .ys-home {
+    padding-bottom: 78px;
+  }
+
+  .ys-content {
+    width: calc(100% - 22px);
+  }
+
+  .ys-welcome {
+    gap: 12px;
+  }
+
+  .ys-welcome-image {
+    height: 145px;
+  }
+
+  .ys-product-grid {
+    gap: 9px;
+  }
+
+  .ys-cart-page,
+  .ys-checkout-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .ys-cart-hero {
+    padding: 18px 15px;
+  }
+
+  .ys-cart-item {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .ys-cart-item-image {
+    width: 76px;
+    height: 84px;
+  }
+
+  .ys-checkout-title-art {
+    display: none;
+  }
+}
+
+/* TABLET: more breathing room */
+@media (min-width: 600px) {
+  .ys-home {
+    max-width: 760px;
+  }
+
+  .ys-content {
+    width: calc(100% - 40px);
+  }
+
+  .ys-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ys-cart-page,
+  .ys-checkout-page {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+
+/* ==========================================
+   YA SALAM - BOTTOM NAVIGATION REFINEMENT
+========================================== */
+
+.ys-bottom-nav {
+  position: fixed !important;
+  z-index: 100 !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 0 !important;
+  transform: translateX(-50%) !important;
+
+  width: 100% !important;
+  max-width: 760px !important;
+  height: calc(72px + env(safe-area-inset-bottom)) !important;
+
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  gap: 0 !important;
+
+  padding: 7px 8px calc(7px + env(safe-area-inset-bottom)) !important;
+
+  background: rgba(255, 253, 251, .98) !important;
+  border-top: 1px solid #eee3dc !important;
+  box-shadow: 0 -4px 20px rgba(84, 35, 45, .09) !important;
+  backdrop-filter: blur(16px);
+}
+
+.ys-bottom-nav a,
+.ys-bottom-nav button {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 55px !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+
+  padding: 5px 2px !important;
+  margin: 0 !important;
+
+  border: none !important;
+  outline: none !important;
+  border-radius: 11px !important;
+
+  background: transparent !important;
+  box-shadow: none !important;
+
+  color: #94827b !important;
+  font-family: "Nunito", sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+
+  cursor: pointer;
+}
+
+.ys-bottom-nav a svg,
+.ys-bottom-nav button svg {
+  width: 21px !important;
+  height: 21px !important;
+  flex-shrink: 0 !important;
+  stroke-width: 1.9 !important;
+}
+
+.ys-bottom-nav a.active,
+.ys-bottom-nav button.active {
+  color: #8f2035 !important;
+  background: #fbefec !important;
+}
+
+.ys-bottom-nav a.active svg,
+.ys-bottom-nav button.active svg {
+  stroke-width: 2.4 !important;
+}
+
+.ys-bottom-nav a:active,
+.ys-bottom-nav button:active {
+  transform: scale(.96);
+}
+
+.ys-bottom-nav .ys-bottom-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ys-bottom-nav .ys-bottom-icon b {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 20px;
+  color: #fff;
+  background: #8f2035;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+@media (max-width: 380px) {
+  .ys-bottom-nav {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  .ys-bottom-nav a,
+  .ys-bottom-nav button {
+    font-size: 9px !important;
+  }
+
+  .ys-bottom-nav a svg,
+  .ys-bottom-nav button svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+}
+
+
+/* FINAL CUSTOMER NAVIGATION - FOUR ITEMS */
+@media (max-width: 900px) {
+  .ys-bottom-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* FINAL: CUSTOMER NAVIGATION FOUR ITEMS */
+@media (max-width: 900px) {
+  .ys-bottom-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+/* FINAL MENU CARD INTERACTION */
+.ys-product-card {
+  cursor: pointer;
+}
+
+.ys-product-image,
+.ys-product-info {
+  cursor: pointer;
+}
+
+.ys-product-card .ys-product-info button {
+  cursor: pointer;
+}
+
+/* FINAL FIX - HOME BOTTOM NAVIGATION */
+.ys-bottom-nav {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  box-sizing: border-box !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  gap: 6px !important;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+}
+
+.ys-bottom-nav a,
+.ys-bottom-nav button {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  justify-self: stretch !important;
+  align-self: center !important;
+  border-radius: 13px !important;
+}
+
+.ys-bottom-nav a.active,
+.ys-bottom-nav button.active {
+  background: #fbefec !important;
+}
+
 /* STATUS TUTUP DAN TOMBOL NONAKTIF */
 .ys-home .ys-status-left.closed strong {
   color: #b44a4a;
