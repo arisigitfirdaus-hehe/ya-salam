@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import jsQR from "jsqr";
 import {
+  ArrowLeft,
   ArrowRight,
   Banknote,
   Bell,
@@ -23,6 +24,7 @@ import {
   Search,
   Soup,
   Trash2,
+  Download,
   UserRound,
   Video,
   Wallet,
@@ -456,16 +458,7 @@ export default function KasirDashboard({ staffName = "Ahmad", auth }) {
           {tab === "qris" && <div className="ks-card">{table(pending)}</div>}
           {tab === "scan" && <Scan orders={safeOrders} onFound={setDetail} />}
           {tab === "riwayat" && <Riwayat trx={safeTrx} />}
-          {tab === "stok" && <div className="ks-card">
-            {Array.isArray(safeMenu) ? safeMenu.map((x) => (
-              <div className="ks-row ks-line" key={x?.id || Math.random()}>
-                <span>{x?.icon} {x?.name}</span>
-                <label>Sisa <input className="ks-input ks-qty" type="number" min="0" value={Math.max(0, toNumber(x?.stock))}
-                  onChange={(e) => setMenu(safeMenu.map((y) => (y && y.id === x.id ? { ...y, stock: Math.max(0, toNumber(e.target.value)) } : y)))}
-                  onBlur={() => api.setStock(x.id, Math.max(0, toNumber(x.stock))).catch((e) => setError(e.message))} /></label>
-              </div>
-            )) : null}
-          </div>}
+          {tab === "stok" && <StokHarian menu={safeMenu} setMenu={setMenu} onError={setError} />}
         </div>
       </main>
 
@@ -2043,7 +2036,7 @@ function shiftRank(shift) {
 function Riwayat({ trx }) {
   const [period, setPeriod] = useState("hari");
   const [date, setDate] = useState(ymd(new Date()));
-  const [openGroup, setOpenGroup] = useState(null);
+  const [openShift, setOpenShift] = useState(null);
   const [zoom, setZoom] = useState(null);
   const today = ymd(new Date());
   const prefix = { hari: today, bulan: today.slice(0, 7), tahun: today.slice(0, 4), tanggal: date }[period];
@@ -2055,229 +2048,677 @@ function Riwayat({ trx }) {
     .filter((item) => !method || item.method === method)
     .reduce((total, item) => total + toNumber(item.total), 0);
 
-  const groupMap = new Map();
-  list.forEach((item) => {
-    const day = ymd(item.at);
-    const cashier = String(item.cashier || "Kasir").trim() || "Kasir";
-    const shift = shiftForTime(item.at);
-    const key = `${day}|${cashier}|${shift.id}`;
-    if (!groupMap.has(key)) {
-      groupMap.set(key, {
-        key, day, cashier, shift,
-        rows: [], times: [],
-        total: 0, cash: 0, qris: 0, photos: 0,
-      });
-    }
-    const group = groupMap.get(key);
-    group.rows.push(item);
-    group.times.push(item.at);
-    const amount = toNumber(item.total);
-    group.total += amount;
-    if (item.method === "Tunai") group.cash += amount;
-    else group.qris += amount;
-    if (item.proof) group.photos += 1;
-  });
+  const totalOmzet = sum();
+  const totalTunai = sum("Tunai");
+  const totalQris = sum("QRIS");
+  const trxCount = list.length;
 
-  const groups = Array.from(groupMap.values())
-    .map((group) => {
-      const rows = group.rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-      const timeValues = [...group.times].sort((a, b) => new Date(a) - new Date(b));
-      const first = jam(timeValues[0]);
-      const last = jam(timeValues[timeValues.length - 1]);
-      return {
-        ...group,
-        rows,
-        sampleAt: rows[0]?.at,
-        timeRange: first === last ? first : `${first}–${last}`,
-      };
-    })
-    .sort((a, b) => (
-      b.day.localeCompare(a.day)
-      || shiftRank(a.shift) - shiftRank(b.shift)
-      || a.cashier.localeCompare(b.cashier)
-    ));
+  const pagiRows = list.filter((x) => shiftForTime(x.at).id === "pagi");
+  const soreRows = list.filter((x) => shiftForTime(x.at).id === "sore");
+  const pagiTotal = pagiRows.reduce((s, x) => s + toNumber(x.total), 0);
+  const soreTotal = soreRows.reduce((s, x) => s + toNumber(x.total), 0);
+  const pagiCash = pagiRows.filter((x) => x.method === "Tunai").reduce((s, x) => s + toNumber(x.total), 0);
+  const pagiQris = pagiRows.filter((x) => x.method === "QRIS").reduce((s, x) => s + toNumber(x.total), 0);
+  const soreCash = soreRows.filter((x) => x.method === "Tunai").reduce((s, x) => s + toNumber(x.total), 0);
+  const soreQris = soreRows.filter((x) => x.method === "QRIS").reduce((s, x) => s + toNumber(x.total), 0);
+  const activeShiftCount = (pagiRows.length > 0 ? 1 : 0) + (soreRows.length > 0 ? 1 : 0);
 
-  const activeGroup = openGroup ? groups.find((group) => group.key === openGroup) || null : null;
+  const qrisProofs = safeTrx
+    .filter((x) => x && x.method === "QRIS" && x.proof)
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+    .slice(0, 10);
+
+  const shiftCashier = (rows) => {
+    const cashier = rows.find((x) => String(x.cashier || "").trim())?.cashier || "Kasir";
+    return cashier;
+  };
+
+  const handleDownload = () => {
+    window.alert("Fitur unduh laporan (Excel/PDF) akan segera tersedia.");
+  };
+
+  if (openShift === "pagi" || openShift === "sore") {
+    const isPagi = openShift === "pagi";
+    const reportDate = period === "tanggal" && date
+      ? new Date(`${date}T12:00:00+07:00`)
+      : new Date(`${today}T12:00:00+07:00`);
+    return <>
+      <ShiftReport
+        shift={isPagi ? SHIFTS[0] : SHIFTS[1]}
+        rows={isPagi ? pagiRows : soreRows}
+        reportDate={reportDate}
+        onBack={() => setOpenShift(null)}
+        onPreview={setZoom}
+      />
+      {zoom && <ProofLightbox photo={zoom} onClose={() => setZoom(null)} />}
+    </>;
+  }
 
   return <>
-    <div className="ks-pills">
-      {[["hari", "Hari Ini"], ["bulan", "Bulan Ini"], ["tahun", "Tahun Ini"]].map(([id, label]) => (
-        <button type="button" key={id} className={period === id ? "on" : ""} onClick={() => { setPeriod(id); setOpenGroup(null); }}>{label}</button>
-      ))}
-      <input className="ks-input ks-date" type="date" aria-label="Pilih tanggal" value={date} onChange={(e) => { setDate(e.target.value); setPeriod("tanggal"); setOpenGroup(null); }} />
-    </div>
-    <div className="ks-grid4">
-      {[["Total Omzet", rp(sum())], ["Total Tunai", rp(sum("Tunai"))], ["Total QRIS", rp(sum("QRIS"))], ["Jumlah Transaksi", list.length]].map(([label, value]) => (
-        <div className="ks-card" key={label}><b>{label}</b><div className="ks-num">{value}</div></div>
-      ))}
-    </div>
-
-    <div className="ks-archive-head">
-      <div>
-        <h2>Arsip per Kasir &amp; Shift</h2>
-        <small>Pilih kartu kasir untuk melihat kumpulan foto bukti dan data pelanggan sesuai hari, jam, dan shift.</small>
-      </div>
-    </div>
-
-    {groups.length > 0 ? (
-      <div className="ks-archive-groups">
-        {groups.map((group) => (
-          <button
-            type="button"
-            key={group.key}
-            className={`ks-card ks-archive-group shift-${group.shift.id}`}
-            onClick={() => setOpenGroup(group.key)}
-          >
-            <span className="ks-archive-group-top">
-              <span className="ks-avatar-circle ks-archive-avatar" aria-hidden="true">
-                {group.cashier.charAt(0).toUpperCase()}
-              </span>
-              <span className="ks-archive-group-identity">
-                <b>{group.cashier}</b>
-                <small>
-                  <CalendarDays size={12} aria-hidden="true" />
-                  {group.day === today ? "Hari Ini · " : ""}{tanggal(group.sampleAt)}
-                </small>
-              </span>
-              <span className={`ks-archive-shift shift-${group.shift.id}`}>
-                <Clock3 size={12} aria-hidden="true" />
-                {group.shift.label}
-              </span>
-            </span>
-            <span className="ks-archive-info-row">
-              <span><Clock3 size={13} aria-hidden="true" /> {group.shift.range}</span>
-              <span><History size={13} aria-hidden="true" /> {group.rows.length} transaksi</span>
-              <span><Images size={13} aria-hidden="true" /> {group.photos} foto</span>
-            </span>
-            <span className="ks-archive-group-body">
-              <span className="ks-archive-money-total">
-                <small>Total Omzet · Jam {group.timeRange} WIB</small>
-                <b>{rp(group.total)}</b>
-              </span>
-              <span className="ks-archive-money-split">
-                <i><Banknote size={12} aria-hidden="true" /> Tunai {rp(group.cash)}</i>
-                <i><QrCode size={12} aria-hidden="true" /> QRIS {rp(group.qris)}</i>
-              </span>
-              <span className="ks-archive-open" aria-hidden="true"><ChevronRight size={18} /></span>
-            </span>
-          </button>
-        ))}
-      </div>
-    ) : <p className="ks-empty">Belum ada transaksi pada periode ini.</p>}
-
-    {activeGroup && (
-      <div className="ks-modal" onClick={() => setOpenGroup(null)}>
-        <div
-          className="ks-card ks-archive-detail"
-          onClick={(event) => event.stopPropagation()}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Arsip transaksi ${activeGroup.cashier}`}
-        >
-          <div className={`ks-archive-detail-hero shift-${activeGroup.shift.id}`}>
-            <span className="ks-avatar-circle ks-archive-avatar-lg" aria-hidden="true">
-              {activeGroup.cashier.charAt(0).toUpperCase()}
-            </span>
-            <div className="ks-archive-detail-title">
-              <span className="ks-archive-hero-badge">Arsip Transaksi</span>
-              <h2>{activeGroup.cashier}</h2>
-              <small>
-                <CalendarDays size={13} aria-hidden="true" />
-                {tanggal(activeGroup.sampleAt)}
-              </small>
-              <span className="ks-archive-hero-meta">
-                <span><Clock3 size={13} aria-hidden="true" /> {activeGroup.shift.label} · {activeGroup.shift.range}</span>
-                <span><Clock3 size={13} aria-hidden="true" /> Jam transaksi {activeGroup.timeRange} WIB</span>
-              </span>
-            </div>
-            <button type="button" className="ks-order-close ks-archive-close" onClick={() => setOpenGroup(null)} aria-label="Tutup arsip">
-              <X size={18} />
-            </button>
-          </div>
-
-          <div className="ks-order-meta-grid">
-            <div><span>Total Omzet</span><b>{rp(activeGroup.total)}</b></div>
-            <div><span>Tunai</span><b>{rp(activeGroup.cash)}</b></div>
-            <div><span>QRIS</span><b>{rp(activeGroup.qris)}</b></div>
-            <div><span>Transaksi / Foto</span><b>{activeGroup.rows.length} / {activeGroup.photos} foto</b></div>
-          </div>
-
-          {activeGroup.photos > 0 && (
-            <section className="ks-order-section">
-              <div className="ks-order-section-head">
-                <div>
-                  <h2>Kumpulan Foto Bukti</h2>
-                  <small>Ketuk foto untuk memperbesar.</small>
-                </div>
-              </div>
-              <div className="ks-archive-gallery">
-                {activeGroup.rows.filter((item) => item.proof).map((item) => (
-                  <button type="button" key={`photo-${item.id}`} className="ks-archive-photo" onClick={() => setZoom(item.proof)}>
-                    <img src={item.proof} alt={`Bukti ${item.code || item.name || "transaksi"}`} />
-                    <span>{item.code || item.name || "-"} · {rp(item.total)}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section className="ks-order-section">
-            <div className="ks-order-section-head">
-              <div>
-                <h2>Data Pelanggan &amp; Transaksi</h2>
-                <small>Semua transaksi yang ditangani kasir ini pada shift tersebut.</small>
-              </div>
-            </div>
-            <div className="ks-archive-list">
-              {activeGroup.rows.map((item) => {
-                const items = Array.isArray(item.items) ? item.items : [];
-                const itemShift = shiftForTime(item.at);
-                return (
-                  <article className="ks-archive-trx" key={item.id}>
-                    <div className="ks-archive-trx-head">
-                      <div>
-                        <b>{item.code || `Transaksi #${item.id}`}</b>
-                        <small>{tanggal(item.at)} · {jam(item.at)} WIB · {itemShift.label}</small>
-                      </div>
-                      <strong>{rp(item.total)}</strong>
-                    </div>
-                    <div className="ks-archive-trx-customer">
-                      <span>Pelanggan</span>
-                      <b>{item.name || "-"}</b>
-                    </div>
-                    <div className="ks-archive-trx-meta">
-                      <span>{item.type || "-"}{item.location ? ` · ${item.location}` : ""}</span>
-                      <span>Kasir: {item.cashier || "Kasir"}</span>
-                      <span>Metode: {item.method || "-"}</span>
-                    </div>
-                    {item.note && <p className="ks-archive-note">Catatan: {item.note}</p>}
-                    {items.length > 0 && (
-                      <ul className="ks-archive-items">
-                        {items.map((line, index) => (
-                          <li key={`${item.id}-item-${index}`}>
-                            <span>
-                              {toNumber(line.qty ?? 1)}× {line.nama_menu || line.name || "Menu"}
-                              {line.varian_label ? ` (${line.varian_label})` : ""}
-                              {line.catatan_item ? ` — ${line.catatan_item}` : ""}
-                            </span>
-                            <b>{rp(toNumber(line.subtotal ?? toNumber(line.harga ?? line.price) * toNumber(line.qty ?? 1)))}</b>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          </section>
+    {/* Baris Filter di Atas */}
+    <div className="ks-filter-bar">
+      <div className="ks-filter-left">
+        <div className="ks-period-group" role="group" aria-label="Filter periode">
+          {[["hari", "Hari Ini"], ["bulan", "Bulan Ini"], ["tahun", "Tahun Ini"]].map(([id, label]) => (
+            <button type="button" key={id} className={period === id ? "on" : ""} onClick={() => { setPeriod(id); setOpenShift(null); }}>{label}</button>
+          ))}
+        </div>
+        <div className="ks-date-picker">
+          <label htmlFor="archive-date">Tanggal</label>
+          <input
+            id="archive-date"
+            className="ks-input ks-date"
+            type="date"
+            aria-label="Pilih tanggal"
+            value={date}
+            onChange={(e) => { setDate(e.target.value); setPeriod("tanggal"); setOpenShift(null); }}
+          />
         </div>
       </div>
-    )}
-
-    {zoom && (
-      <div className="ks-modal ks-zoom" onClick={() => setZoom(null)}>
-        <img src={zoom} alt="Bukti QRIS diperbesar" />
+      <div className="ks-filter-right">
+        <button type="button" className="ks-btn ks-download" onClick={handleDownload}>
+          <Download size={14} aria-hidden="true" /> Unduh Laporan
+        </button>
       </div>
-    )}
+    </div>
+
+    {/* Ringkasan 1 Baris (Unified Summary Bar) */}
+    <div className="ks-summary-bar">
+      <div className="ks-summary-section ks-summary-omzet">
+        <b>Total Omzet</b>
+        <div className="ks-summary-value">{rp(totalOmzet)}</div>
+        <small>{trxCount} transaksi hari ini</small>
+      </div>
+      <div className="ks-summary-divider" aria-hidden="true" />
+      <div className="ks-summary-section ks-summary-payment">
+        <b>Metode Pembayaran</b>
+        <div className="ks-payment-row">
+          <span><Banknote size={12} aria-hidden="true" /> Tunai <b className="ks-num-inline">{rp(totalTunai)}</b></span>
+          <span><QrCode size={12} aria-hidden="true" /> QRIS <b className="ks-num-inline">{rp(totalQris)}</b></span>
+        </div>
+      </div>
+      <div className="ks-summary-divider" aria-hidden="true" />
+      <div className="ks-summary-section ks-summary-shift">
+        <b>Ringkasan Shift</b>
+        <div><span>Shift Aktif</span> <b>{activeShiftCount}</b></div>
+        <div><span>Pagi</span> <b>{pagiRows.length}</b> · <span>Sore</span> <b>{soreRows.length}</b></div>
+      </div>
+    </div>
+
+    {/* Layout 2 Kolom di Bawahnya */}
+    <div className="ks-archive-wrap">
+      {/* Kolom Kiri — Rekap Shift Kasir */}
+      <div className="ks-col-left">
+        <div className="ks-section-head">
+          <h2>Rekap Shift Kasir</h2>
+          <small>Omzet & rincian pembayaran per shift pada periode terpilih.</small>
+        </div>
+        <div className="ks-shift-list">
+          <button
+            type="button"
+            className={`ks-shift-card shift-pagi${openShift === "pagi" ? " ks-active" : ""}`}
+            onClick={() => setOpenShift(openShift === "pagi" ? null : "pagi")}
+          >
+            <div className="ks-shift-head">
+              <div className="ks-shift-title">Shift Pagi</div>
+              <span className="ks-shift-badge pagi">Aktif</span>
+            </div>
+            <div className="ks-shift-meta">
+              <span className="ks-shift-time"><Clock3 size={13} aria-hidden="true" /> {SHIFTS[0].range}</span>
+              <span className="ks-shift-cashier"><UserRound size={13} aria-hidden="true" /> {shiftCashier(pagiRows)}</span>
+            </div>
+            <div className="ks-shift-money">
+              <div>
+                <small>Total Omzet</small>
+                <b className="ks-num-inline">{rp(pagiTotal)}</b>
+              </div>
+              <div className="ks-shift-split">
+                <span><Banknote size={11} aria-hidden="true" /> {rp(pagiCash)}</span>
+                <span><QrCode size={11} aria-hidden="true" /> {rp(pagiQris)}</span>
+              </div>
+            </div>
+            <hr className="ks-shift-divider" />
+            <button type="button" className="ks-shift-cta">Buka Detail → <ArrowRight size={14} aria-hidden="true" /></button>
+          </button>
+
+          <button
+            type="button"
+            className={`ks-shift-card shift-sore${openShift === "sore" ? " ks-active" : ""}`}
+            onClick={() => setOpenShift(openShift === "sore" ? null : "sore")}
+          >
+            <div className="ks-shift-head">
+              <div className="ks-shift-title">Shift Sore</div>
+              <span className="ks-shift-badge sore">Aktif</span>
+            </div>
+            <div className="ks-shift-meta">
+              <span className="ks-shift-time"><Clock3 size={13} aria-hidden="true" /> {SHIFTS[1].range}</span>
+              <span className="ks-shift-cashier"><UserRound size={13} aria-hidden="true" /> {shiftCashier(soreRows)}</span>
+            </div>
+            <div className="ks-shift-money">
+              <div>
+                <small>Total Omzet</small>
+                <b className="ks-num-inline">{rp(soreTotal)}</b>
+              </div>
+              <div className="ks-shift-split">
+                <span><Banknote size={11} aria-hidden="true" /> {rp(soreCash)}</span>
+                <span><QrCode size={11} aria-hidden="true" /> {rp(soreQris)}</span>
+              </div>
+            </div>
+            <hr className="ks-shift-divider" />
+            <button type="button" className="ks-shift-cta">Buka Detail → <ArrowRight size={14} aria-hidden="true" /></button>
+          </button>
+        </div>
+      </div>
+
+      {/* Kolom Kanan — Arsip Bukti Foto QRIS */}
+      <div className="ks-col-right">
+        <div className="ks-section-head">
+          <h2>Arsip Bukti Foto QRIS</h2>
+          <small>Daftar transaksi QRIS dengan foto bukti terbaru.</small>
+        </div>
+        <div className="ks-qris-list">
+          {qrisProofs.length > 0 ? (
+            qrisProofs.map((item) => (
+              <article className="ks-qris-row" key={item.id}>
+                <div className="ks-qris-thumb">
+                  {item.proof ? <img src={item.proof} alt={`Bukti ${item.code || "transaksi"}`} onError={(e) => { e.target.style.display = "none"; }} /> : <span className="ks-qris-no-img">?</span>}
+                </div>
+                <div className="ks-qris-info">
+                  <div className="ks-qris-code">{item.code || `Transaksi #${item.id}`}</div>
+                  <div className="ks-qris-name">{item.name || "-"}</div>
+                  <div className="ks-qris-meta">
+                    <span>{jam(item.at)} WIB</span>
+                    <span>{tanggal(item.at)}</span>
+                  </div>
+                </div>
+                <div className="ks-qris-amount">{rp(item.total)}</div>
+                <span className="ks-qris-status">✓ Terverifikasi</span>
+              </article>
+            ))
+          ) : (
+            <div className="ks-qris-empty">
+              <Images size={28} aria-hidden="true" style={{ opacity: 0.5 }} />
+              <p style={{ margin: 8, fontSize: 13, color: "#7a6f68" }}>Belum ada foto bukti QRIS pada periode ini.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    {zoom && <ProofLightbox photo={zoom} onClose={() => setZoom(null)} />}
   </>;
+}
+
+function ShiftReport({ shift, rows, reportDate, onBack, onPreview }) {
+  const isPagi = shift?.id === "pagi";
+  const safeRows = (Array.isArray(rows) ? rows : [])
+    .filter(Boolean)
+    .slice()
+    .sort((a, b) => (
+      String(a.at || "").localeCompare(String(b.at || ""))
+      || toNumber(a.id) - toNumber(b.id)
+    ));
+  const sum = (method) => safeRows
+    .filter((item) => !method || item.method === method)
+    .reduce((total, item) => total + toNumber(item.total), 0);
+  const totalOmzet = sum();
+  const totalTunai = sum("Tunai");
+  const totalQris = sum("QRIS");
+  const totalTransaksi = safeRows.length;
+  const cashiers = Array.from(new Set(
+    safeRows.map((item) => String(item.cashier || "").trim()).filter(Boolean)
+  ));
+  const cashierLabel = cashiers.length ? cashiers.join(", ") : "Kasir";
+  const proofs = safeRows.filter((item) => item.method === "QRIS" && item.proof);
+  const summary = [
+    { label: "Total Omzet", value: rp(totalOmzet), sub: "Semua metode pembayaran" },
+    { label: "Total Tunai", value: rp(totalTunai), sub: "Pembayaran tunai" },
+    { label: "Total QRIS", value: rp(totalQris), sub: "Pembayaran QRIS" },
+    { label: "Total Transaksi", value: String(totalTransaksi), sub: "Transaksi lunas" },
+  ];
+  const preview = (item) => {
+    if (!item?.proof) return;
+    onPreview?.({
+      src: item.proof,
+      code: item.code || `Transaksi #${item.id}`,
+      total: item.total,
+      at: item.at,
+    });
+  };
+
+  return (
+    <div className="ks-report">
+      <button type="button" className="ks-report-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> Kembali ke Riwayat &amp; Arsip
+      </button>
+
+      <header className="ks-report-head">
+        <div className="ks-report-title">
+          <span className="ks-report-badge">Laporan Shift</span>
+          <h2>Laporan Shift {isPagi ? "Pagi" : "Sore"}</h2>
+          <div className="ks-report-meta">
+            <span>
+              <CalendarDays size={13} aria-hidden="true" />
+              {tanggal(reportDate)} <i aria-hidden="true">•</i> {shift?.range || ""}
+            </span>
+            <span>
+              <UserRound size={13} aria-hidden="true" />
+              Kasir: <b>{cashierLabel}</b>
+            </span>
+          </div>
+        </div>
+        <button type="button" className="ks-report-print" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" /> Cetak Laporan
+        </button>
+      </header>
+
+      <div className="ks-report-summary">
+        {summary.map((card) => (
+          <div className="ks-card ks-report-stat" key={card.label}>
+            <span>{card.label}</span>
+            <b>{card.value}</b>
+            <small>{card.sub}</small>
+          </div>
+        ))}
+      </div>
+
+      <section className="ks-card ks-report-section">
+        <div className="ks-report-section-head">
+          <div>
+            <h3>Data Transaksi Lengkap</h3>
+            <small>{totalTransaksi} transaksi tercatat pada shift ini.</small>
+          </div>
+        </div>
+        {safeRows.length ? (
+          <div className="ks-report-table-wrap">
+            <table className="ks-report-table">
+              <thead>
+                <tr>
+                  <th>Kode Pesanan &amp; Jam</th>
+                  <th>Pelanggan &amp; Jenis</th>
+                  <th>Kasir &amp; Metode Bayar</th>
+                  <th>Rincian Item</th>
+                  <th>Total &amp; Status</th>
+                  <th>Foto Bukti QRIS</th>
+                </tr>
+              </thead>
+              <tbody>
+                {safeRows.map((item) => {
+                  const items = Array.isArray(item.items)
+                    ? item.items.filter((line) => line && typeof line === "object")
+                    : [];
+                  const isQris = item.method === "QRIS";
+                  const statusLabel = item.status ? (STATUS[item.status] || item.status) : "Lunas";
+                  return (
+                    <tr key={item.id ?? item.code}>
+                      <td>
+                        <b className="ks-report-code">{item.code || `Transaksi #${item.id}`}</b>
+                        <small className="ks-report-sub"><Clock3 size={11} aria-hidden="true" /> {jam(item.at)} WIB</small>
+                      </td>
+                      <td>
+                        <b>{item.name || "-"}</b>
+                        <small className="ks-report-sub">{item.type || "-"}{item.location ? ` · ${item.location}` : ""}</small>
+                      </td>
+                      <td>
+                        <b>{item.cashier || "Kasir"}</b>
+                        <span className={"ks-report-pay" + (isQris ? " qris" : " tunai")}>
+                          {isQris ? <QrCode size={11} aria-hidden="true" /> : <Banknote size={11} aria-hidden="true" />}
+                          {item.method || "-"}
+                        </span>
+                      </td>
+                      <td>
+                        {items.length ? (
+                          <ul className="ks-report-items">
+                            {items.map((line, index) => {
+                              const qty = Math.max(1, toNumber(line.qty ?? 1));
+                              const subtotal = toNumber(line.subtotal ?? (toNumber(line.harga ?? line.price) * qty));
+                              return (
+                                <li key={`${item.id}-line-${index}`}>
+                                  <span>
+                                    {qty}x {line.nama_menu || line.name || "Menu"}
+                                    {line.varian_label ? ` (${line.varian_label})` : ""}
+                                    {line.catatan_item ? <em> — {line.catatan_item}</em> : null}
+                                  </span>
+                                  <b>{rp(subtotal)}</b>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : <small className="ks-report-sub">Tidak ada rincian item</small>}
+                        {item.note && <p className="ks-report-note">Catatan: {item.note}</p>}
+                      </td>
+                      <td>
+                        <div className="ks-report-total-cell">
+                          <b>{rp(item.total)}</b>
+                          <span className="ks-badge lunas">{statusLabel}</span>
+                        </div>
+                      </td>
+                      <td>
+                        {item.proof ? (
+                          <button
+                            type="button"
+                            className="ks-report-thumb"
+                            onClick={() => preview(item)}
+                            aria-label={`Perbesar bukti QRIS ${item.code || ""}`}
+                            title="Klik untuk memperbesar bukti"
+                          >
+                            <img src={item.proof} alt={`Bukti QRIS ${item.code || ""}`} />
+                            <span className="ks-report-thumb-zoom" aria-hidden="true"><Search size={13} /></span>
+                          </button>
+                        ) : (
+                          <span className="ks-report-noproof">{isQris ? "Belum ada" : "—"}</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="ks-report-empty">Tidak ada transaksi pada shift ini.</p>
+        )}
+      </section>
+
+      <section className="ks-card ks-report-section">
+        <div className="ks-report-section-head">
+          <div>
+            <h3>Galeri Bukti Pembayaran QRIS</h3>
+            <small>{proofs.length ? `${proofs.length} foto bukti pembayaran QRIS pada shift ini.` : "Belum ada foto bukti QRIS pada shift ini."}</small>
+          </div>
+        </div>
+        {proofs.length ? (
+          <div className="ks-report-gallery">
+            {proofs.map((item) => (
+              <button
+                type="button"
+                className="ks-report-gallery-item"
+                key={`proof-${item.id ?? item.code}`}
+                onClick={() => preview(item)}
+                aria-label={`Perbesar bukti QRIS ${item.code || ""}`}
+              >
+                <span className="ks-report-gallery-img">
+                  <img src={item.proof} alt={`Bukti QRIS ${item.code || ""}`} />
+                  <i className="ks-report-gallery-zoom" aria-hidden="true"><Search size={15} /> Perbesar</i>
+                </span>
+                <span className="ks-report-gallery-info">
+                  <b>{item.code || `Transaksi #${item.id}`}</b>
+                  <strong>{rp(item.total)}</strong>
+                  <small>{jam(item.at)} WIB</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="ks-report-gallery-empty">
+            <Images size={26} aria-hidden="true" />
+            <p>Belum ada foto bukti QRIS pada shift ini.</p>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function ProofLightbox({ photo, onClose }) {
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === "Escape") onClose?.(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  if (!photo?.src) return null;
+  return (
+    <div
+      className="ks-modal ks-lightbox"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Preview bukti pembayaran QRIS"
+    >
+      <div className="ks-lightbox-inner" onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="ks-lightbox-close" onClick={onClose} aria-label="Tutup preview">
+          <X size={18} aria-hidden="true" />
+        </button>
+        <img src={photo.src} alt={`Bukti QRIS ${photo.code || ""}`} />
+        <div className="ks-lightbox-caption">
+          <b>{photo.code || "Bukti QRIS"}</b>
+          <span>{rp(photo.total)}{photo.at ? ` · ${jam(photo.at)} WIB` : ""}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const STOCK_FILTERS = [
+  ["semua", "Semua"],
+  ["aman", "Aman"],
+  ["menipis", "Menipis"],
+  ["habis", "Habis"],
+];
+const STOCK_STATUS_LABEL = { aman: "Aman", menipis: "Menipis", habis: "Habis" };
+
+function stockStatus(stock) {
+  const value = Math.max(0, toNumber(stock));
+  if (value <= 0) return "habis";
+  if (value <= 10) return "menipis";
+  return "aman";
+}
+
+function StokHarian({ menu, setMenu, onError }) {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("semua");
+  const [savingId, setSavingId] = useState(null);
+  const safeMenu = Array.isArray(menu) ? menu.filter(Boolean) : [];
+  const stockRef = useRef(new Map());
+  safeMenu.forEach((item) => {
+    stockRef.current.set(item.id, Math.max(0, toNumber(item.stock)));
+  });
+  const inFlightRef = useRef(new Set());
+  const pendingRef = useRef(new Map());
+
+  const applyStock = (id, value) => {
+    const next = Math.max(0, Math.round(toNumber(value)));
+    stockRef.current.set(id, next);
+    setMenu((list) => (Array.isArray(list) ? list : []).map((item) => (
+      item && item.id === id ? { ...item, stock: next } : item
+    )));
+    return next;
+  };
+
+  const flushStockSave = (id) => {
+    if (inFlightRef.current.has(id)) return;
+    const next = pendingRef.current.get(id);
+    if (next === undefined) return;
+    pendingRef.current.delete(id);
+    inFlightRef.current.add(id);
+    setSavingId(id);
+    api.setStock(id, next)
+      .catch((e) => onError?.(e?.message || "Gagal menyimpan stok. Coba lagi."))
+      .finally(() => {
+        inFlightRef.current.delete(id);
+        if (pendingRef.current.has(id)) flushStockSave(id);
+        else setSavingId((cur) => (cur === id ? null : cur));
+      });
+  };
+
+  const persistStock = (id, value) => {
+    const next = applyStock(id, value);
+    pendingRef.current.set(id, next);
+    setSavingId(id);
+    flushStockSave(id);
+  };
+
+  const stepStock = (id, delta) => {
+    const current = stockRef.current.has(id)
+      ? stockRef.current.get(id)
+      : toNumber(safeMenu.find((item) => item && item.id === id)?.stock);
+    persistStock(id, Math.max(0, current + delta));
+  };
+
+  const q = search.trim().toLowerCase();
+  const rows = safeMenu.map((item) => ({ item, status: stockStatus(item.stock) }));
+  const counts = {
+    semua: rows.length,
+    aman: rows.filter((row) => row.status === "aman").length,
+    menipis: rows.filter((row) => row.status === "menipis").length,
+    habis: rows.filter((row) => row.status === "habis").length,
+  };
+  const filtered = rows.filter(({ item, status }) => {
+    const matchFilter = filter === "semua" || status === filter;
+    const matchSearch = !q || String(item.name || "").toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+
+  return (
+    <div className="ks-stock-wrap">
+      <div className="ks-card ks-stock-toolbar">
+        <div className="ks-stock-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            className="ks-input"
+            type="text"
+            placeholder="Cari nama menu..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Cari nama menu"
+          />
+          {search && (
+            <button
+              type="button"
+              className="ks-stock-search-clear"
+              onClick={() => setSearch("")}
+              aria-label="Hapus pencarian"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="ks-stock-pills" role="group" aria-label="Filter status stok">
+          {STOCK_FILTERS.map(([id, label]) => (
+            <button
+              type="button"
+              key={id}
+              className={filter === id ? "on" : ""}
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+            >
+              {label}<span className="ks-filter-count">{counts[id]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="ks-stock-summary">
+        <span>Menampilkan <b>{filtered.length}</b> dari <b>{safeMenu.length}</b> menu</span>
+        <span>Sisa 1–10 = Menipis · Sisa 0 = Habis</span>
+      </div>
+
+      <div className="ks-stock-grid">
+        {filtered.map(({ item, status }) => (
+          <StokCard
+            key={item.id}
+            item={item}
+            status={status}
+            saving={savingId === item.id}
+            onChange={(value) => applyStock(item.id, value)}
+            onCommit={(value) => persistStock(item.id, value)}
+            onStep={(delta) => stepStock(item.id, delta)}
+          />
+        ))}
+        {!filtered.length && (
+          <div className="ks-stock-empty">
+            <Package size={26} aria-hidden="true" />
+            <b>{q ? "Menu tidak ditemukan" : "Tidak ada menu pada filter ini"}</b>
+            <small>{q ? "Coba kata kunci lain atau hapus pencarian." : "Coba pilih filter status lain."}</small>
+            <button
+              type="button"
+              className="ks-link"
+              onClick={() => { setSearch(""); setFilter("semua"); }}
+            >
+              Reset filter
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StokCard({ item, status, saving, onChange, onCommit, onStep }) {
+  const [draft, setDraft] = useState(() => String(Math.max(0, toNumber(item.stock))));
+  const focusedRef = useRef(false);
+
+  useEffect(() => {
+    if (!focusedRef.current) setDraft(String(Math.max(0, toNumber(item.stock))));
+  }, [item.stock]);
+
+  const handleChange = (event) => {
+    const raw = event.target.value;
+    setDraft(raw);
+    if (raw === "") return;
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed)) onChange(Math.max(0, Math.round(parsed)));
+  };
+
+  const commit = () => {
+    focusedRef.current = false;
+    const parsed = draft === "" ? 0 : Math.max(0, Math.round(toNumber(draft)));
+    setDraft(String(parsed));
+    onCommit(parsed);
+  };
+
+  const stock = Math.max(0, toNumber(item.stock));
+
+  return (
+    <article className={`ks-stock-card is-${status}`}>
+      <div className="ks-stock-info">
+        <span className="ks-stock-thumb" aria-hidden="true">
+          {item.image ? <img src={item.image} alt="" /> : <span>{item.icon || "🍽️"}</span>}
+        </span>
+        <div className="ks-stock-text">
+          <b className="ks-stock-name">{item.name || "Menu"}</b>
+          <div className="ks-stock-tags">
+            <span className={`ks-stock-badge ${status}`}>{STOCK_STATUS_LABEL[status]}</span>
+            {item.category && <small>{item.category}</small>}
+            {saving && <em className="ks-stock-saving">Menyimpan…</em>}
+          </div>
+        </div>
+      </div>
+      <div className="ks-stock-control">
+        <button
+          type="button"
+          className="ks-stock-step"
+          aria-label={`Kurangi stok ${item.name || "menu"}`}
+          onClick={() => onStep(-1)}
+          disabled={stock <= 0}
+        >
+          <Minus size={18} aria-hidden="true" />
+        </button>
+        <label className="ks-stock-input-wrap">
+          <span>Sisa</span>
+          <input
+            className="ks-stock-input"
+            type="number"
+            inputMode="numeric"
+            min="0"
+            step="1"
+            value={draft}
+            onFocus={() => { focusedRef.current = true; }}
+            onChange={handleChange}
+            onBlur={commit}
+            onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+            aria-label={`Sisa stok ${item.name || "menu"}`}
+          />
+        </label>
+        <button
+          type="button"
+          className="ks-stock-step plus"
+          aria-label={`Tambah stok ${item.name || "menu"}`}
+          onClick={() => onStep(1)}
+        >
+          <Plus size={18} aria-hidden="true" />
+        </button>
+      </div>
+    </article>
+  );
 }
